@@ -35,7 +35,7 @@ export default function Login() {
   return (
     <div className="grid h-full lg:grid-cols-[1fr_440px]">
       <div className="flex flex-col justify-between p-8 lg:p-12">
-        <Logo />
+        <Logo size="lg" />
         <div className="mx-auto w-full max-w-sm">
           <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
           <p className="mt-1 text-sm text-muted">The workspace for the VIKST team.</p>

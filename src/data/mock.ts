@@ -319,10 +319,10 @@ export const roles: { id: RoleId; label: string; team: 'Leadership' | 'Creative'
 ]
 export const roleLabel = (r: RoleId) => roles.find((x) => x.id === r)?.label ?? r
 
-export type ModuleId = 'home' | 'tasks' | 'clients' | 'network' | 'agents' | 'strategy' | 'creative' | 'video' | 'launch' | 'optimize' | 'support' | 'reports' | 'portal' | 'capacity' | 'access'
+export type ModuleId = 'home' | 'tasks' | 'clients' | 'agents' | 'strategy' | 'creative' | 'video' | 'launch' | 'optimize' | 'support' | 'reports' | 'portal' | 'capacity' | 'access'
 
 export const defaultPermissions: Record<RoleId, ModuleId[]> = {
-  owner: ['home', 'tasks', 'clients', 'network', 'agents', 'strategy', 'creative', 'video', 'launch', 'optimize', 'support', 'reports', 'portal', 'capacity', 'access'],
+  owner: ['home', 'tasks', 'clients', 'agents', 'strategy', 'creative', 'video', 'launch', 'optimize', 'support', 'reports', 'portal', 'capacity', 'access'],
   creative_lead: ['home', 'tasks', 'clients', 'agents', 'strategy', 'creative', 'video', 'launch'],
   designer: ['home', 'tasks', 'clients', 'creative'],
   video_editor: ['home', 'tasks', 'clients', 'video'],

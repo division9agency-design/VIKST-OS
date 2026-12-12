@@ -4,6 +4,7 @@ import {
   brands as seedBrands, defaultPermissions, seedCompetitors, seedTasks, seedUsers,
   type Brand, type Competitor, type ModuleId, type RoleId, type Task, type User,
 } from '../data/mock'
+import { emptyClientConnections, seedClientConnections, seedUserConnections, type ClientConnections, type PersonalTool } from '../data/connections'
 
 export type Theme = 'dark' | 'light'
 
@@ -18,6 +19,8 @@ type Persisted = {
   competitors: Competitor[]
   clients: Brand[]
   batches: LaunchBatch[]
+  clientConn: Record<string, ClientConnections>
+  userConn: Record<string, PersonalTool[]>
 }
 
 type Ctx = Persisted & {
@@ -43,6 +46,10 @@ type Ctx = Persisted & {
   addClient: (name: string, category: string) => void
   addBatch: (b: Omit<LaunchBatch, 'id' | 'status'>) => void
   updateBatch: (id: string, patch: Partial<LaunchBatch>) => void
+  connFor: (clientId: string) => ClientConnections
+  setClientConn: (clientId: string, c: ClientConnections) => void
+  toggleMyTool: (t: PersonalTool) => void
+  myTools: PersonalTool[]
   audit: { at: string; who: string; what: string }[]
   resetDemo: () => void
 }
@@ -50,8 +57,8 @@ type Ctx = Persisted & {
 const AppCtx = createContext<Ctx>(null as unknown as Ctx)
 export const useApp = () => useContext(AppCtx)
 
-const KEY = 'vikst-os-v2'
-const seed = (): Persisted => ({ users: seedUsers, permissions: defaultPermissions, tasks: seedTasks, competitors: seedCompetitors, clients: seedBrands, batches: [] })
+const KEY = 'vikst-os-v3'
+const seed = (): Persisted => ({ users: seedUsers, permissions: defaultPermissions, tasks: seedTasks, competitors: seedCompetitors, clients: seedBrands, batches: [], clientConn: seedClientConnections, userConn: seedUserConnections })
 const load = (): Persisted => {
   try {
     const raw = localStorage.getItem(KEY)
@@ -119,6 +126,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     addBatch: (b) => patch((d) => ({ ...d, batches: [{ ...b, id: 'b' + Date.now(), status: 'ready' }, ...d.batches] })),
     updateBatch: (id, p) => patch((d) => ({ ...d, batches: d.batches.map((b) => (b.id === id ? { ...b, ...p } : b)) })),
+    connFor: (id) => data.clientConn[id] ?? emptyClientConnections(),
+    setClientConn: (id, c) => patch((d) => ({ ...d, clientConn: { ...d.clientConn, [id]: c } })),
+    myTools: (me && data.userConn[me.id]) || [],
+    toggleMyTool: (t) => {
+      if (!me) return
+      const cur = data.userConn[me.id] || []
+      const on = !cur.includes(t)
+      patch((d) => ({ ...d, userConn: { ...d.userConn, [me.id]: on ? [...cur, t] : cur.filter((x) => x !== t) } }))
+      log(`${on ? 'Connected' : 'Disconnected'} ${t.replace('_', ' ')}`)
+    },
     audit,
     resetDemo: () => { localStorage.removeItem(KEY); setData(seed()); toast('Demo data reset') },
   }

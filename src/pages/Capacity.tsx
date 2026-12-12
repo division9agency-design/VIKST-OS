@@ -1,102 +1,157 @@
 import { useState } from 'react'
-import { Calculator, Info, Cpu } from 'lucide-react'
-import { Card, CardHeader, PageHeader } from '../components/ui'
+import { ChevronDown, Info } from 'lucide-react'
+import { Card, CardHeader, PageHeader, Tabs, cx } from '../components/ui'
 
-type Row = { key: string; label: string; team: 'Creative' | 'Marketing'; people: number; hoursWeek: number; automatable: number }
+type Tier = 'scale' | 'growth' | 'starter'
+type Role = { key: string; label: string; people: number; hours: Record<Tier, number>; saving: number }
 
-const init: Row[] = [
-  { key: 'design', label: 'Graphic design (statics, resizes)', team: 'Creative', people: 3, hoursWeek: 32, automatable: 50 },
-  { key: 'video', label: 'Video editing', team: 'Creative', people: 2, hoursWeek: 34, automatable: 40 },
-  { key: 'buying', label: 'Media buying & optimization', team: 'Marketing', people: 3, hoursWeek: 30, automatable: 30 },
-  { key: 'strategy', label: 'Creative strategy & briefs', team: 'Marketing', people: 1, hoursWeek: 30, automatable: 35 },
-  { key: 'am', label: 'Account management & reporting', team: 'Marketing', people: 2, hoursWeek: 28, automatable: 30 },
-  { key: 'community', label: 'Community & support', team: 'Marketing', people: 2, hoursWeek: 25, automatable: 50 },
+const tiers: { id: Tier; label: string; desc: string; fee: number }[] = [
+  { id: 'scale', label: 'Scale', desc: 'AED 300k+ spend / mo', fee: 45000 },
+  { id: 'growth', label: 'Growth', desc: 'AED 80–300k spend / mo', fee: 25000 },
+  { id: 'starter', label: 'Starter', desc: 'Under AED 80k spend / mo', fee: 12000 },
 ]
 
-function Slider({ label, value, min, max, step = 1, suffix = '', onChange }: { label: string; value: number; min: number; max: number; step?: number; suffix?: string; onChange: (v: number) => void }) {
+// Hours of work each client creates per month, per role. Example numbers: replace with VIKST's own time tracking.
+const initRoles: Role[] = [
+  { key: 'design', label: 'Graphic design', people: 3, hours: { scale: 40, growth: 24, starter: 12 }, saving: 45 },
+  { key: 'video', label: 'Video editing', people: 2, hours: { scale: 30, growth: 16, starter: 6 }, saving: 35 },
+  { key: 'buying', label: 'Media buying', people: 3, hours: { scale: 32, growth: 18, starter: 10 }, saving: 25 },
+  { key: 'strategy', label: 'Creative strategy', people: 1, hours: { scale: 12, growth: 7, starter: 4 }, saving: 30 },
+  { key: 'am', label: 'Account management', people: 2, hours: { scale: 20, growth: 12, starter: 7 }, saving: 35 },
+  { key: 'community', label: 'Community & support', people: 2, hours: { scale: 24, growth: 12, starter: 6 }, saving: 40 },
+]
+
+const Num = ({ value, onChange, min = 0, max = 99, w = 'w-14' }: { value: number; onChange: (v: number) => void; min?: number; max?: number; w?: string }) => (
+  <input type="number" value={value} min={min} max={max} onChange={(e) => onChange(Math.max(min, Math.min(max, +e.target.value || 0)))}
+    className={cx('tnum rounded-md border border-line bg-surface-2 px-2 py-1 text-right text-[13px] outline-none focus:border-line-strong', w)} />
+)
+
+function LoadBar({ pct, limit }: { pct: number; limit: number }) {
+  const tone = pct > 100 ? 'bg-danger' : pct > limit ? 'bg-warning' : 'bg-success'
   return (
-    <label className="block">
-      <div className="mb-1 flex justify-between text-[11px] text-muted"><span>{label}</span><b className="text-fg">{value}{suffix}</b></div>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} className="w-full accent-[var(--accent)]" />
-    </label>
+    <div className="relative h-2 w-full rounded-full bg-surface-3">
+      <div className={cx('h-2 rounded-full transition-all', tone)} style={{ width: `${Math.min(pct, 100)}%`, opacity: 0.85 }} />
+      <div className="absolute -top-1 h-4 w-px bg-fg/40" style={{ left: `${limit}%` }} />
+    </div>
   )
 }
 
 export default function Capacity() {
-  const [rows, setRows] = useState(init)
-  const [cost, setCost] = useState(18000)
-  const [clients, setClients] = useState(14)
-  const set = (k: string, f: Partial<Row>) => setRows((r) => r.map((x) => (x.key === k ? { ...x, ...f } : x)))
+  const [roles, setRoles] = useState(initRoles)
+  const [mix, setMix] = useState<Record<Tier, number>>({ scale: 4, growth: 6, starter: 4 })
+  const [hoursPerPerson, setHoursPerPerson] = useState(120)
+  const [limit, setLimit] = useState(85)
+  const [newTier, setNewTier] = useState<Tier>('growth')
+  const [withSystem, setWithSystem] = useState(true)
+  const [showAssumptions, setShowAssumptions] = useState(false)
+  const setRole = (k: string, p: Partial<Role>) => setRoles((r) => r.map((x) => (x.key === k ? { ...x, ...p } : x)))
 
-  const people = rows.reduce((s, r) => s + r.people, 0)
-  const hoursTotal = rows.reduce((s, r) => s + r.people * r.hoursWeek * 4.33, 0)
-  const hoursFreed = rows.reduce((s, r) => s + r.people * r.hoursWeek * 4.33 * (r.automatable / 100), 0)
-  const fteFreed = hoursFreed / (40 * 4.33)
-  const value = fteFreed * cost
-  const extraClients = Math.floor(clients * (hoursFreed / (hoursTotal - hoursFreed || 1)))
+  const clients = mix.scale + mix.growth + mix.starter
+  const rows = roles.map((r) => {
+    const avail = r.people * hoursPerPerson
+    const demand = tiers.reduce((s, t) => s + mix[t.id] * r.hours[t.id], 0)
+    const factor = withSystem ? 1 - r.saving / 100 : 1
+    const after = demand * factor
+    const perNew = r.hours[newTier] * factor
+    const room = Math.floor((avail * (limit / 100) - after) / (perNew || 1))
+    return { ...r, avail, demand, after, pct: (after / (avail || 1)) * 100, pctToday: (demand / (avail || 1)) * 100, room }
+  })
+  const roomTotal = Math.max(0, Math.min(...rows.map((r) => r.room)))
+  const bottleneck = rows.reduce((a, b) => (b.room < a.room ? b : a))
+  const overallToday = (rows.reduce((s, r) => s + r.demand, 0) / rows.reduce((s, r) => s + r.avail, 0)) * 100
+  const overallNow = (rows.reduce((s, r) => s + r.after, 0) / rows.reduce((s, r) => s + r.avail, 0)) * 100
+  const fee = tiers.find((t) => t.id === newTier)!.fee
+  const people = roles.reduce((s, r) => s + r.people, 0)
+
+  // hires needed for +N clients, with and without the system
+  const [plan, setPlan] = useState(6)
+  const hires = (sys: boolean) => roles.reduce((s, r) => {
+    const f = sys ? 1 - r.saving / 100 : 1
+    const need = (tiers.reduce((x, t) => x + mix[t.id] * r.hours[t.id], 0) + plan * r.hours[newTier]) * f
+    const cap = r.people * hoursPerPerson * (limit / 100)
+    return s + Math.max(0, Math.ceil((need - cap) / (hoursPerPerson * (limit / 100))))
+  }, 0)
 
   return (
     <div>
       <PageHeader
-        eyebrow="The business case"
-        title="ROI & Capacity Calculator"
-        sub="Fill in your own team and hours. See how much capacity the AI workforce frees up: more clients with the same team, or the same clients with lower payroll."
+        title="Capacity"
+        sub="How full is the team, which role runs out first, and how many more clients fit before you need to hire."
+        right={<Tabs value={withSystem ? 'with' : 'without'} onChange={(v) => setWithSystem(v === 'with')} tabs={[{ id: 'without', label: 'Today' }, { id: 'with', label: 'With VIKST OS' }]} />}
       />
-      <div className="mb-4 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-4 py-2.5 text-[13px] text-warning">
-        <Info size={15} className="mt-0.5 shrink-0" /> All defaults are example assumptions, not promises. Adjust them to your real numbers. Pilot measurements replace these after step 1.
+
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Card className="p-5"><div className="text-[12px] text-muted">Team load</div><div className="tnum mt-1 text-[26px] font-semibold">{Math.round(withSystem ? overallNow : overallToday)}%</div><div className="text-[11px] text-faint">{withSystem ? `was ${Math.round(overallToday)}% today` : `${people} people, ${clients} clients`}</div></Card>
+        <Card className="p-5"><div className="text-[12px] text-muted">Runs out first</div><div className="mt-1 text-[20px] font-semibold leading-8">{bottleneck.label}</div><div className="text-[11px] text-faint">{Math.round(bottleneck.pct)}% loaded</div></Card>
+        <Card className="p-5"><div className="text-[12px] text-muted">Room for new {tiers.find((t) => t.id === newTier)!.label.toLowerCase()} clients</div><div className="tnum mt-1 text-[26px] font-semibold">{roomTotal}</div><div className="text-[11px] text-faint">without hiring, at max {limit}% load</div></Card>
+        <Card className="p-5"><div className="text-[12px] text-muted">Extra revenue that unlocks</div><div className="tnum mt-1 text-[26px] font-semibold">AED {Math.round((roomTotal * fee) / 1000)}k</div><div className="text-[11px] text-faint">per month, at AED {fee / 1000}k fee</div></Card>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+      <div className="mt-4 grid gap-4 xl:grid-cols-[1.5fr_1fr]">
         <Card>
-          <CardHeader title="Your team" sub={`${people} people in these roles · VIKST: creative team 5, marketing team 8`} icon={<Calculator size={16} />} />
+          <CardHeader title="Load per role" sub={`Line = max ${limit}% load, so there is room for rush work from big clients`}
+            right={<div className="flex items-center gap-2 text-[12px] text-muted">New client type <select value={newTier} onChange={(e) => setNewTier(e.target.value as Tier)} className="rounded-md border border-line bg-surface-2 px-2 py-1 text-[12px] text-fg">{tiers.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></div>} />
           <div className="divide-y divide-line">
             {rows.map((r) => (
-              <div key={r.key} className="grid gap-4 px-5 py-4 md:grid-cols-[1.2fr_1fr_1fr_1fr] md:items-center">
-                <div><div className="text-sm font-medium">{r.label}</div><div className="text-[11px] text-faint">{r.team} team</div></div>
-                <Slider label="People" value={r.people} min={0} max={8} onChange={(v) => set(r.key, { people: v })} />
-                <Slider label="Hours / week each" value={r.hoursWeek} min={0} max={45} onChange={(v) => set(r.key, { hoursWeek: v })} />
-                <Slider label="AI can take over" value={r.automatable} min={0} max={90} step={5} suffix="%" onChange={(v) => set(r.key, { automatable: v })} />
+              <div key={r.key} className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-5 py-3.5 md:grid-cols-[180px_1fr_90px_90px]">
+                <div><div className="text-[13px] font-medium">{r.label}</div><div className="text-[11px] text-faint">{r.people} people · {r.avail} h / mo</div></div>
+                <div className="order-3 col-span-2 md:order-none md:col-span-1"><LoadBar pct={r.pct} limit={limit} /></div>
+                <div className={cx('tnum text-right text-[13px]', r.pct > 100 ? 'text-danger' : r.pct > limit ? 'text-warning' : '')}>{Math.round(r.pct)}%</div>
+                <div className="tnum hidden text-right text-[12px] text-muted md:block">{r.room > 0 ? `+${r.room} clients` : 'full'}</div>
               </div>
             ))}
-          </div>
-          <div className="grid gap-4 border-t border-line p-5 md:grid-cols-2">
-            <Slider label="Avg. monthly cost per FTE (AED, incl. visa & benefits)" value={cost} min={8000} max={40000} step={500} onChange={setCost} />
-            <Slider label="Current number of clients" value={clients} min={1} max={40} onChange={setClients} />
           </div>
         </Card>
 
         <div className="space-y-4">
-          <Card glow className="p-6">
-            <div className="flex items-center gap-2 text-xs text-accent"><Cpu size={13} /> Capacity unlocked per month</div>
-            <div className="mt-3 text-5xl font-semibold tracking-tight">{Math.round(hoursFreed).toLocaleString()} h</div>
-            <div className="mt-1 text-sm text-muted">of {Math.round(hoursTotal).toLocaleString()} h total team time ({Math.round((hoursFreed / hoursTotal) * 100 || 0)}%)</div>
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-surface-2 p-4"><div className="text-xs text-faint">FTE equivalent</div><div className="mt-1 text-2xl font-semibold">{fteFreed.toFixed(1)}</div></div>
-              <div className="rounded-xl bg-surface-2 p-4"><div className="text-xs text-faint">Value / month</div><div className="mt-1 text-2xl font-semibold">AED {Math.round(value / 1000)}k</div></div>
+          <Card>
+            <CardHeader title="Plan growth" sub="What does it take to add clients?" />
+            <div className="p-5">
+              <div className="flex items-center justify-between text-[13px]"><span className="text-muted">Add {tiers.find((t) => t.id === newTier)!.label.toLowerCase()} clients</span><b className="tnum">+{plan}</b></div>
+              <input type="range" min={1} max={15} value={plan} onChange={(e) => setPlan(+e.target.value)} className="mt-2 w-full accent-[var(--accent)]" />
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="rounded-lg bg-surface-2 p-4"><div className="text-[11px] text-faint">Hires needed today</div><div className="tnum mt-1 text-[22px] font-semibold">{hires(false)}</div></div>
+                <div className="rounded-lg border border-accent/30 bg-accent/5 p-4"><div className="text-[11px] text-accent">With VIKST OS</div><div className="tnum mt-1 text-[22px] font-semibold">{hires(true)}</div></div>
+              </div>
+              <div className="mt-3 text-[12px] text-muted">+{plan} clients = AED {Math.round((plan * fee) / 1000)}k extra fees per month.</div>
             </div>
           </Card>
-          <Card className="p-6">
-            <div className="text-sm font-semibold">What you can do with it</div>
-            <div className="mt-4 space-y-4">
-              <div className="rounded-xl border border-line p-4">
-                <div className="text-xs text-faint">Option A · Grow</div>
-                <div className="mt-1 text-lg font-semibold">+{extraClients} clients</div>
-                <div className="text-xs text-muted">with the same {people}-person team</div>
-              </div>
-              <div className="rounded-xl border border-line p-4">
-                <div className="text-xs text-faint">Option B · Save</div>
-                <div className="mt-1 text-lg font-semibold">AED {Math.round((value * 12) / 1000).toLocaleString()}k / year</div>
-                <div className="text-xs text-muted">lower payroll at the same output</div>
-              </div>
-              <div className="rounded-xl border border-accent/40 bg-accent/5 p-4">
-                <div className="text-xs text-accent">Option C · Both (recommended)</div>
-                <div className="mt-1 text-lg font-semibold">+{Math.ceil(extraClients / 2)} clients & AED {Math.round((value * 6) / 1000).toLocaleString()}k / year</div>
-                <div className="text-xs text-muted">and more value delivered per client</div>
-              </div>
-            </div>
-          </Card>
+          <div className="flex items-start gap-2 rounded-[var(--radius)] border border-line bg-surface-2 px-4 py-3 text-[12px] text-muted">
+            <Info size={14} className="mt-0.5 shrink-0" /> Example numbers. In the real build, hours come from task tracking and time saved is measured per role during the pilot, not estimated.
+          </div>
         </div>
       </div>
+
+      <Card className="mt-4">
+        <button onClick={() => setShowAssumptions(!showAssumptions)} className="flex w-full items-center justify-between px-5 py-4 text-left cursor-pointer">
+          <div><div className="text-sm font-semibold">Assumptions</div><div className="text-[12px] text-muted">Team, client mix, hours per client and time saved. Change them to your own numbers.</div></div>
+          <ChevronDown size={16} className={cx('text-muted transition-transform', showAssumptions && 'rotate-180')} />
+        </button>
+        {showAssumptions && (
+          <div className="border-t border-line p-5">
+            <div className="mb-5 flex flex-wrap gap-6 text-[13px]">
+              {tiers.map((t) => <label key={t.id} className="flex items-center gap-2"><span className="text-muted">{t.label} clients</span><Num value={mix[t.id]} onChange={(v) => setMix({ ...mix, [t.id]: v })} /></label>)}
+              <label className="flex items-center gap-2"><span className="text-muted">Productive hours / person / mo</span><Num value={hoursPerPerson} onChange={setHoursPerPerson} min={60} max={170} /></label>
+              <label className="flex items-center gap-2"><span className="text-muted">Max load %</span><Num value={limit} onChange={setLimit} min={50} max={100} /></label>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-[13px]">
+                <thead><tr className="text-left text-[11px] text-faint"><th className="pb-2 font-normal">Role</th><th className="pb-2 font-normal">People</th>{tiers.map((t) => <th key={t.id} className="pb-2 font-normal">h / {t.label} client</th>)}<th className="pb-2 font-normal">Time saved %</th></tr></thead>
+                <tbody className="divide-y divide-line">
+                  {roles.map((r) => (
+                    <tr key={r.key}>
+                      <td className="py-2">{r.label}</td>
+                      <td className="py-2"><Num value={r.people} onChange={(v) => setRole(r.key, { people: v })} /></td>
+                      {tiers.map((t) => <td key={t.id} className="py-2"><Num value={r.hours[t.id]} onChange={(v) => setRole(r.key, { hours: { ...r.hours, [t.id]: v } })} /></td>)}
+                      <td className="py-2"><Num value={r.saving} onChange={(v) => setRole(r.key, { saving: v })} max={90} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </Card>
     </div>
   )
 }

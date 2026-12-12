@@ -7,48 +7,48 @@
 */
 :root,
 [data-theme="dark"] {
-  --bg: #0b0b0c;
-  --surface: #111113;
-  --surface-2: #17171a;
-  --surface-3: #1e1e22;
-  --border: #232327;
-  --border-strong: #303036;
-  --text: #ededef;
-  --muted: #9a9aa3;
-  --faint: #65656e;
-  --accent: #6d8dff;
-  --accent-2: #6d8dff;
+  --bg: #131417;
+  --surface: #191a1e;
+  --surface-2: #1f2025;
+  --surface-3: #27282e;
+  --border: #2a2b31;
+  --border-strong: #37383f;
+  --text: #e7e7ea;
+  --muted: #a3a4ad;
+  --faint: #70717b;
+  --accent: #8399ee;
+  --accent-2: #8399ee;
   --accent-fg: #ffffff;
-  --primary: #ededef;
-  --primary-fg: #0b0b0c;
-  --success: #3fbf7f;
-  --warning: #e5a83b;
-  --danger: #ef5d6c;
-  --glow: rgba(109, 141, 255, 0.10);
-  --radius: 10px;
+  --primary: #e4e4e8;
+  --primary-fg: #16171a;
+  --success: #5bbf8e;
+  --warning: #d9aa55;
+  --danger: #e0727d;
+  --glow: rgba(131, 153, 238, 0.08);
+  --radius: 12px;
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --bg: #f7f7f8;
+  --bg: #f5f5f6;
   --surface: #ffffff;
-  --surface-2: #f4f4f5;
-  --surface-3: #ebebed;
-  --border: #e6e6e9;
-  --border-strong: #d4d4d8;
-  --text: #111113;
-  --muted: #5f5f68;
-  --faint: #93939c;
-  --accent: #3f63e8;
-  --accent-2: #3f63e8;
+  --surface-2: #f3f3f5;
+  --surface-3: #eaeaed;
+  --border: #e4e4e8;
+  --border-strong: #d3d3d9;
+  --text: #1c1d21;
+  --muted: #62636c;
+  --faint: #9a9ba3;
+  --accent: #4d6be0;
+  --accent-2: #4d6be0;
   --accent-fg: #ffffff;
-  --primary: #111113;
+  --primary: #24252a;
   --primary-fg: #ffffff;
-  --success: #16955a;
-  --warning: #b7791f;
-  --danger: #d6384a;
-  --glow: rgba(63, 99, 232, 0.08);
-  --radius: 10px;
+  --success: #2a9a66;
+  --warning: #b7802a;
+  --danger: #d04c5c;
+  --glow: rgba(77, 107, 224, 0.07);
+  --radius: 12px;
   color-scheme: light;
 }
 
@@ -142,3 +142,6 @@ body {
 .font-arabic {
   font-family: var(--font-arabic);
 }
+
+/* VIKST logo is black on transparent: flip it in dark mode */
+[data-theme="dark"] .logo-img { filter: invert(1) brightness(0.92); }

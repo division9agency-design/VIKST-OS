@@ -6,7 +6,6 @@ import Dashboard from './pages/Dashboard'
 import Tasks from './pages/Tasks'
 import Clients from './pages/Clients'
 import ClientDetail from './pages/ClientDetail'
-import Network from './pages/Network'
 import CreativeStudio from './pages/CreativeStudio'
 import VideoStudio from './pages/VideoStudio'
 import Strategy from './pages/Strategy'
@@ -31,7 +30,6 @@ function Routed() {
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/clients" element={<Clients />} />
           <Route path="/clients/:id" element={<ClientDetail />} />
-          <Route path="/network" element={<Network />} />
           <Route path="/agents" element={<Agents />} />
           <Route path="/strategy" element={<Strategy />} />
           <Route path="/creative" element={<CreativeStudio />} />

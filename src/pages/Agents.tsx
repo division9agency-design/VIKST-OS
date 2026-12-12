@@ -49,9 +49,9 @@ export default function Agents() {
   return (
     <div>
       <PageHeader
-        title="AI Agents"
-        sub="Every agent is built, tested and maintained by D9 and has one clear job. Your team supervises them. Hover a layer to see which agents work in it."
-        right={<><Badge tone="success"><LiveDot /> {agents.filter((a) => a.status === 'running').length} running</Badge>{isOwner && <Button onClick={() => setReq(true)}><Send size={14} /> Request an agent from D9</Button>}</>}
+        title="Automations"
+        sub="The automations D9 built and maintains for VIKST. Each has one clear job and a person who checks its work. Hover a layer to see which ones run there."
+        right={<><Badge tone="success"><LiveDot /> {agents.filter((a) => a.status === 'running').length} running</Badge>{isOwner && <Button onClick={() => setReq(true)}><Send size={14} /> Request from D9</Button>}</>}
       />
 
       <div ref={wrap} className="relative rounded-[var(--radius)] border border-line bg-surface p-5" onMouseLeave={() => { setHoverLayer(null); setHoverAgent(null) }}>

@@ -6,8 +6,9 @@ import { ads, agents, angles, roleLabel } from '../data/mock'
 import { useApp } from '../components/AppState'
 import { Avatar, Badge, BrandMark, Button, Card, CardHeader, Field, LiveDot, Modal, Sparkline, Stat, Tabs, cx, inputCls } from '../components/ui'
 import { CreativeTile } from '../components/CreativeTile'
+import { ClientConnectionsPanel } from '../components/ClientConnectionsPanel'
 
-type Tab = 'overview' | 'competitors' | 'ads' | 'team'
+type Tab = 'overview' | 'team' | 'connections' | 'competitors' | 'ads'
 
 export default function ClientDetail() {
   const { id } = useParams()
@@ -37,7 +38,7 @@ export default function ClientDetail() {
           <div className="text-sm text-muted">{c.category} · {c.city}</div>
         </div>
         <Badge className="ml-2" tone={c.status === 'Needs attention' ? 'danger' : c.status === 'Scaling' ? 'success' : 'neutral'}>{c.status}</Badge>
-        <div className="ml-auto"><Tabs value={tab} onChange={setTab} tabs={[{ id: 'overview', label: 'Overview' }, { id: 'competitors', label: `Competitors (${comps.length})` }, { id: 'ads', label: 'Ads' }, { id: 'team', label: 'Team & agents' }]} /></div>
+        <div className="ml-auto"><Tabs value={tab} onChange={setTab} tabs={[{ id: 'overview', label: 'Overview' }, { id: 'team', label: 'Team' }, { id: 'connections', label: 'Accounts' }, { id: 'competitors', label: `Competitors (${comps.length})` }, { id: 'ads', label: 'Ads' }]} /></div>
       </div>
 
       {tab === 'overview' && (
@@ -178,6 +179,8 @@ export default function ClientDetail() {
         </Card>
       )}
 
+      {tab === 'connections' && <ClientConnectionsPanel clientId={c.id} clientName={c.name} />}
+
       {tab === 'team' && (
         <div className="grid gap-4 xl:grid-cols-2">
           <Card>
@@ -187,7 +190,7 @@ export default function ClientDetail() {
             </div>
           </Card>
           <Card>
-            <CardHeader title="Agents working for this client" />
+            <CardHeader title="Automations running for this client" />
             <div className="divide-y divide-line">
               {agents.filter((a) => a.status !== 'idle').map((a) => <div key={a.id} className="flex items-center gap-3 px-5 py-3 text-[13px]"><Bot size={14} className="text-faint" /><span className="flex-1">{a.name}</span><LiveDot tone={a.status === 'running' ? 'success' : 'warning'} /></div>)}
             </div>

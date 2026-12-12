@@ -1,0 +1,88 @@
+// Connections: which client accounts and which personal tools are linked.
+// In the real build these are OAuth connections; tokens live encrypted on the server, never in the browser.
+
+export type Platform = 'Meta' | 'TikTok' | 'Snapchat' | 'Google'
+
+export type AdAccount = {
+  platform: Platform
+  accountId: string
+  accountName: string
+  currency: string
+  identity: string // Facebook page / IG handle / TikTok profile
+  pixel: string
+  access: 'Advertiser' | 'Admin' | 'Analyst'
+  payment: 'ok' | 'issue'
+  status: 'verified' | 'needs_attention' | 'not_connected'
+  lastCheck: string
+}
+
+export type ClientConnections = {
+  ads: AdAccount[]
+  shopify: { store: string; status: 'connected' | 'not_connected' }
+  drive: { folder: string; status: 'connected' | 'not_connected' }
+  whatsapp: { group: string; status: 'connected' | 'not_connected' }
+}
+
+const acc = (platform: Platform, accountId: string, accountName: string, identity: string, pixel: string, extra: Partial<AdAccount> = {}): AdAccount => ({
+  platform, accountId, accountName, currency: 'AED', identity, pixel, access: 'Advertiser', payment: 'ok', status: 'verified', lastCheck: 'Today 08:00', ...extra,
+})
+
+export const seedClientConnections: Record<string, ClientConnections> = {
+  'oud-amber': {
+    ads: [
+      acc('Meta', 'act_2841 0937 5512', 'Oud & Amber | UAE | AED', 'Oud & Amber · @oudandamber', 'OA Pixel · oudandamber.ae'),
+      acc('TikTok', '7291 4408 1120', 'Oud & Amber TT UAE', '@oudandamber', 'OA TikTok Pixel'),
+      acc('Snapchat', 'c1a9-44f0-snap', 'Oud & Amber Snap', 'oudandamber', 'OA Snap Pixel'),
+    ],
+    shopify: { store: 'oudandamber.myshopify.com', status: 'connected' },
+    drive: { folder: 'Clients / Oud & Amber', status: 'connected' },
+    whatsapp: { group: 'VIKST x Oud & Amber', status: 'connected' },
+  },
+  'sahra-skin': {
+    ads: [
+      acc('Meta', 'act_3307 1185 2046', 'Sahra Skin | GCC | AED', 'Sahra Skin · @sahraskin', 'Sahra Pixel · sahraskin.com'),
+      acc('TikTok', '7302 9917 4431', 'Sahra Skin TikTok', '@sahraskin', 'Sahra TikTok Pixel', { payment: 'issue', status: 'needs_attention', lastCheck: 'Today 08:00' }),
+    ],
+    shopify: { store: 'sahraskin.myshopify.com', status: 'connected' },
+    drive: { folder: 'Clients / Sahra Skin', status: 'connected' },
+    whatsapp: { group: 'Sahra x VIKST', status: 'connected' },
+  },
+  'dune-active': {
+    ads: [
+      acc('Meta', 'act_1950 6624 8873', 'Dune Active | UAE | AED', 'Dune Active · @duneactive', 'Dune Pixel · duneactive.ae'),
+      acc('Google', '482-119-3307', 'Dune Active Search', 'duneactive.ae', 'GA4 · duneactive.ae'),
+    ],
+    shopify: { store: 'duneactive.myshopify.com', status: 'connected' },
+    drive: { folder: 'Clients / Dune Active', status: 'connected' },
+    whatsapp: { group: '', status: 'not_connected' },
+  },
+  'qahwa-house': {
+    ads: [
+      acc('Meta', 'act_4418 2093 7710', 'Qahwa House | UAE | AED', 'Qahwa House · @qahwahouse', 'Qahwa Pixel · qahwahouse.ae'),
+      acc('TikTok', '', '', '', '', { status: 'not_connected', lastCheck: 'Never' }),
+    ],
+    shopify: { store: 'qahwahouse.myshopify.com', status: 'connected' },
+    drive: { folder: '', status: 'not_connected' },
+    whatsapp: { group: 'Qahwa House team', status: 'connected' },
+  },
+}
+
+export const emptyClientConnections = (): ClientConnections => ({
+  ads: [acc('Meta', '', '', '', '', { status: 'not_connected', lastCheck: 'Never' })],
+  shopify: { store: '', status: 'not_connected' },
+  drive: { folder: '', status: 'not_connected' },
+  whatsapp: { group: '', status: 'not_connected' },
+})
+
+export type PersonalTool = 'google_drive' | 'gmail' | 'google_calendar' | 'whatsapp' | 'slack'
+export const personalTools: { id: PersonalTool; label: string; desc: string; scope: string }[] = [
+  { id: 'google_drive', label: 'Google Drive', desc: 'Pick up client assets and save finished work in the right client folder.', scope: 'Only folders you select' },
+  { id: 'gmail', label: 'Gmail', desc: 'Send approvals and reports from your own address.', scope: 'Send + read threads you link' },
+  { id: 'google_calendar', label: 'Google Calendar', desc: 'Deadlines and client calls in your calendar.', scope: 'Events created by VIKST OS' },
+  { id: 'whatsapp', label: 'WhatsApp Business', desc: 'Client questions arrive as tasks, replies go back to the same chat.', scope: 'Client groups you are in' },
+  { id: 'slack', label: 'Slack', desc: 'Notifications for tasks, approvals and alerts.', scope: 'Notifications only' },
+]
+
+export const seedUserConnections: Record<string, PersonalTool[]> = {
+  u0: ['google_drive', 'gmail', 'google_calendar', 'whatsapp'],
+}

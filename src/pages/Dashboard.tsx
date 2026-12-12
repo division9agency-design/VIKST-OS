@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ArrowUpRight, Bot, Check, ChevronRight, Circle, CircleCheck } from 'lucide-react'
-import { activityTemplates, agents, hoursTrend, roleKpis, roleLabel, roles, totalHoursSaved, type ModuleId } from '../data/mock'
+import { activityTemplates, agents, roleKpis, roleLabel, roles, type ModuleId } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Avatar, Badge, BrandMark, Button, Card, CardHeader, LiveDot, Progress, Sparkline, Stat, cx } from '../components/ui'
+import { Avatar, Badge, BrandMark, Button, Card, CardHeader, LiveDot, Progress, Stat, cx } from '../components/ui'
 
 export const moduleRoute: Record<ModuleId, string> = {
-  home: '/', tasks: '/tasks', clients: '/clients', network: '/network', agents: '/agents', strategy: '/strategy', creative: '/creative', video: '/video',
+  home: '/', tasks: '/tasks', clients: '/clients', agents: '/agents', strategy: '/strategy', creative: '/creative', video: '/video',
   launch: '/launch', optimize: '/optimize', support: '/support', reports: '/reports', portal: '/portal', capacity: '/capacity', access: '/access',
 }
 
@@ -40,7 +39,7 @@ function Greeting({ name, sub }: { name: string; sub: string }) {
 }
 
 function OwnerDashboard() {
-  const { clients, users, tasks, hoursBonus, toast } = useApp()
+  const { clients, users, tasks, toast } = useApp()
   const feed = useLiveFeed()
   const [decisions, setDecisions] = useState([
     { id: 'd1', title: 'Sahra Skin upsell: +AED 40k/mo spend, proposal ready', who: 'Hamza Bakr', tone: 'success' as const },
@@ -55,33 +54,41 @@ function OwnerDashboard() {
 
   return (
     <div>
-      <Greeting name="Viktor" sub="How the business is doing. Your team and agents handle the day-to-day; this is where you steer." />
+      <Greeting name="Viktor" sub="How the business is doing, and what needs you today." />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="Agency revenue / mo" value={`AED ${Math.round(revenue / 1000)}k`} delta="+14%" hint="retainers + % of spend" />
-        <Stat label="Gross margin" value="41%" delta="+9 pts" hint="since agents went live" />
-        <Stat label="Revenue per employee" value={`AED ${Math.round(revenue / 13 / 100) / 10}k`} delta="+22%" />
-        <Stat label="Team capacity used" value="68%" hint="room for ~3 more clients" />
-        <Stat label="Hours done by agents" value={`${totalHoursSaved + hoursBonus} h`} delta="+38%" hint="this month" />
+        <Stat label="Gross margin" value="41%" delta="+9 pts" hint="last 90 days" />
+        <Stat label="Team capacity used" value="55%" hint="room for ~4 more clients" />
         <Stat label="Avg. client health" value="80" delta="+4" hint="out of 100" />
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
-          <CardHeader title="Work done per week: team vs. agents" sub="Hours across creative and marketing (demo data)" right={<Link to="/capacity" className="text-xs text-muted hover:text-fg">ROI & Capacity →</Link>} />
-          <div className="h-60 px-2 pb-2 pt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={hoursTrend}>
-                <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="week" stroke="var(--faint)" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="var(--faint)" fontSize={11} tickLine={false} axisLine={false} width={36} />
-                <Tooltip contentStyle={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 12 }} />
-                <Area type="monotone" dataKey="manual" name="Team hours" stroke="var(--muted)" fill="var(--muted)" fillOpacity={0.08} strokeWidth={1.5} />
-                <Area type="monotone" dataKey="ai" name="Agent hours" stroke="var(--accent)" fill="var(--accent)" fillOpacity={0.12} strokeWidth={1.5} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
+      <Card className="xl:col-span-2">
+        <CardHeader title="Client portfolio" sub="Health is calculated daily by Account Pulse" right={<Link to="/clients" className="text-xs text-muted hover:text-fg">All clients →</Link>} />
+        <div className="overflow-x-auto">
+          <table className="w-full text-[13px]">
+            <thead><tr className="border-b border-line text-left text-xs text-faint">{['Client', 'Retainer / mo', 'ROAS', 'Health', 'Account manager', ''].map((h) => <th key={h} className="px-5 py-2.5 font-medium">{h}</th>)}</tr></thead>
+            <tbody>
+              {clients.map((c) => {
+                const am = users.find((u) => u.role === 'account_manager' && u.clients.includes(c.id))
+                const h = health[c.id] ?? 70
+                return (
+                  <tr key={c.id} className="border-b border-line last:border-0 hover:bg-surface-2">
+                    <td className="px-5 py-3"><Link to={`/clients/${c.id}`} className="flex items-center gap-2.5"><BrandMark brand={c} size={24} /><span className="font-medium">{c.name}</span></Link></td>
+                    <td className="tnum px-5 py-3">AED {(retainers[c.id] ?? 12000).toLocaleString()}</td>
+                    <td className="tnum px-5 py-3">{c.roas}x</td>
+                    <td className="px-5 py-3"><div className="flex items-center gap-2"><Progress value={h} tone={h < 65 ? 'danger' : h < 80 ? 'warning' : 'success'} className="w-16" /><span className="tnum text-xs">{h}</span></div></td>
+                    <td className="px-5 py-3 text-muted">{am?.name ?? '—'}</td>
+                    <td className="px-5 py-3 text-right"><Link to={`/clients/${c.id}`}><ChevronRight size={14} className="text-faint" /></Link></td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
         <Card>
           <CardHeader title={`Decisions for you (${decisions.length})`} sub="Only what needs the owner" />
           <div className="divide-y divide-line">
@@ -102,36 +109,9 @@ function OwnerDashboard() {
         </Card>
       </div>
 
-      <Card className="mt-4">
-        <CardHeader title="Client portfolio" sub="Health is calculated daily by Account Pulse" right={<Link to="/clients" className="text-xs text-muted hover:text-fg">All clients →</Link>} />
-        <div className="overflow-x-auto">
-          <table className="w-full text-[13px]">
-            <thead><tr className="border-b border-line text-left text-xs text-faint">{['Client', 'Retainer / mo', 'Ad spend / mo', 'ROAS', 'Health', '30-day ROAS', 'Account manager', ''].map((h) => <th key={h} className="px-5 py-2.5 font-medium">{h}</th>)}</tr></thead>
-            <tbody>
-              {clients.map((c) => {
-                const am = users.find((u) => u.role === 'account_manager' && u.clients.includes(c.id))
-                const h = health[c.id] ?? 70
-                return (
-                  <tr key={c.id} className="border-b border-line last:border-0 hover:bg-surface-2">
-                    <td className="px-5 py-3"><Link to={`/clients/${c.id}`} className="flex items-center gap-2.5"><BrandMark brand={c} size={24} /><span className="font-medium">{c.name}</span></Link></td>
-                    <td className="tnum px-5 py-3">AED {(retainers[c.id] ?? 12000).toLocaleString()}</td>
-                    <td className="tnum px-5 py-3">AED {c.spend.toLocaleString()}</td>
-                    <td className="tnum px-5 py-3">{c.roas}x</td>
-                    <td className="px-5 py-3"><div className="flex items-center gap-2"><Progress value={h} tone={h < 65 ? 'danger' : h < 80 ? 'warning' : 'success'} className="w-16" /><span className="tnum text-xs">{h}</span></div></td>
-                    <td className="px-5 py-3"><Sparkline data={[c.roas - 0.6, c.roas - 0.3, c.roas - 0.4, c.roas, c.roas + (h < 65 ? -0.8 : 0.2)]} color={h < 65 ? 'var(--danger)' : 'var(--success)'} w={70} h={22} /></td>
-                    <td className="px-5 py-3 text-muted">{am?.name ?? '—'}</td>
-                    <td className="px-5 py-3 text-right"><Link to={`/clients/${c.id}`}><ChevronRight size={14} className="text-faint" /></Link></td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
         <Card>
-          <CardHeader title="Team load" sub={`${team.length} people · ${openTasks} open tasks`} right={<Link to="/access" className="text-xs text-muted hover:text-fg">Manage →</Link>} />
+          <CardHeader title="Team load" sub={`${team.length} people · ${openTasks} open tasks`} right={<Link to="/capacity" className="text-xs text-muted hover:text-fg">Capacity →</Link>} />
           <div className="space-y-2.5 p-5">
             {roles.filter((r) => r.id !== 'owner').map((r) => {
               const people = team.filter((u) => u.role === r.id)
@@ -147,20 +127,8 @@ function OwnerDashboard() {
             })}
           </div>
         </Card>
-        <Card>
-          <CardHeader title="Agents" sub={`${agents.filter((a) => a.status === 'running').length} of ${agents.length} running · managed by D9`} right={<Link to="/agents" className="text-xs text-muted hover:text-fg">View →</Link>} />
-          <div className="divide-y divide-line">
-            {agents.slice(0, 6).map((a) => (
-              <div key={a.id} className="flex items-center gap-3 px-5 py-2.5 text-[13px]">
-                <LiveDot tone={a.status === 'running' ? 'success' : a.status === 'waiting' ? 'warning' : 'muted'} />
-                <span className="flex-1">{a.name}</span>
-                <span className="tnum text-xs text-faint">{a.runsToday} runs</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-        <Card>
-          <CardHeader title="Activity" sub="Agents and team, live" right={<LiveDot />} />
+        <Card className="xl:col-span-2">
+          <CardHeader title="Activity" sub="Team and automations, live" right={<LiveDot />} />
           <div className="space-y-0.5 overflow-hidden px-3 py-2">
             {feed.map((f) => (
               <div key={f.id} className="flex gap-2.5 rounded-md px-2 py-1.5 text-[12.5px]">

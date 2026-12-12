@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  LayoutDashboard, Image, Film, Lightbulb, Rocket, TrendingUp, MessagesSquare, FileBarChart, Calculator, Bot,
-  Settings, Search, Bell, ChevronDown, Store, Command, ArrowRight, KanbanSquare, Building2, Network, ShieldCheck,
+  LayoutDashboard, Image, Film, Lightbulb, Rocket, TrendingUp, MessagesSquare, FileBarChart, Bot,
+  Settings, Search, Bell, ChevronDown, ChevronRight, Store, Command, ArrowRight, KanbanSquare, Building2, ShieldCheck, Gauge,
   Sun, Moon, LogOut, Menu,
 } from 'lucide-react'
 import { roleLabel, type ModuleId } from '../data/mock'
@@ -10,65 +10,73 @@ import { useApp } from './AppState'
 import { Avatar, BrandMark, cx } from './ui'
 
 type Item = { to: string; label: string; icon: typeof LayoutDashboard; module: ModuleId }
-export const nav: { group: string; items: Item[] }[] = [
-  { group: 'Workspace', items: [
+type Group = { group: string | null; items: Item[] }
+export const nav: Group[] = [
+  { group: null, items: [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, module: 'home' },
-    { to: '/tasks', label: 'Tasks', icon: KanbanSquare, module: 'tasks' },
+    { to: '/tasks', label: 'My tasks', icon: KanbanSquare, module: 'tasks' },
     { to: '/clients', label: 'Clients', icon: Building2, module: 'clients' },
   ] },
-  { group: 'Produce', items: [
+  { group: 'Production', items: [
     { to: '/strategy', label: 'Strategy & Briefs', icon: Lightbulb, module: 'strategy' },
     { to: '/creative', label: 'Creative Engine', icon: Image, module: 'creative' },
     { to: '/video', label: 'Video Studio', icon: Film, module: 'video' },
   ] },
-  { group: 'Perform', items: [
+  { group: 'Ads', items: [
     { to: '/launch', label: 'Launch Center', icon: Rocket, module: 'launch' },
     { to: '/optimize', label: 'Media Buying', icon: TrendingUp, module: 'optimize' },
-    { to: '/support', label: 'Customer Support', icon: MessagesSquare, module: 'support' },
   ] },
-  { group: 'Client success', items: [
+  { group: 'Client care', items: [
+    { to: '/support', label: 'Customer Support', icon: MessagesSquare, module: 'support' },
     { to: '/reports', label: 'Client Reports', icon: FileBarChart, module: 'reports' },
     { to: '/portal', label: 'Client Portal', icon: Store, module: 'portal' },
   ] },
   { group: 'Business', items: [
-    { to: '/agents', label: 'AI Agents', icon: Bot, module: 'agents' },
-    { to: '/network', label: 'Network', icon: Network, module: 'network' },
-    { to: '/capacity', label: 'ROI & Capacity', icon: Calculator, module: 'capacity' },
+    { to: '/capacity', label: 'Capacity', icon: Gauge, module: 'capacity' },
     { to: '/access', label: 'Team & Access', icon: ShieldCheck, module: 'access' },
+    { to: '/agents', label: 'Automations', icon: Bot, module: 'agents' },
   ] },
 ]
 const allItems = nav.flatMap((g) => g.items)
 export const moduleForPath = (path: string) => allItems.find((i) => (i.to === '/' ? path === '/' : path.startsWith(i.to)))
 
-export function Logo() {
+export function Logo({ size = 'md' }: { size?: 'md' | 'lg' }) {
   return (
-    <div className="flex items-center gap-2.5 px-2">
-      <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-fg">
-        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 6l7 13 7-13" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </div>
-      <div className="leading-tight">
-        <div className="text-[13px] font-semibold tracking-tight">VIKST OS</div>
-        <div className="text-[10px] text-faint">by D9</div>
-      </div>
+    <div className="flex items-center px-3">
+      <img src="/vikst-logo.png" alt="VIKST" className={cx('logo-img w-auto select-none', size === 'lg' ? 'h-7' : 'h-[18px]')} draggable={false} />
     </div>
   )
 }
 
+const OPEN_KEY = 'vikst-nav-open'
 function NavList({ onPick }: { onPick?: () => void }) {
   const { can, tasks, me } = useApp()
+  const { pathname } = useLocation()
   const myOpen = tasks.filter((t) => t.assignee === me?.id && t.status !== 'done').length
+  const activeGroup = nav.find((g) => g.items.some((i) => (i.to === '/' ? pathname === '/' : pathname.startsWith(i.to))))?.group
+  const [open, setOpen] = useState<Record<string, boolean>>(() => {
+    try { return JSON.parse(localStorage.getItem(OPEN_KEY) || '{}') } catch { return {} }
+  })
+  useEffect(() => { localStorage.setItem(OPEN_KEY, JSON.stringify(open)) }, [open])
   return (
-    <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
-      {nav.map((g) => {
+    <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
+      {nav.map((g, gi) => {
         const items = g.items.filter((i) => can(i.module))
         if (!items.length) return null
+        const isOpen = !g.group || open[g.group] || activeGroup === g.group
         return (
-          <div key={g.group}>
-            <div className="mb-1 px-2 text-[10px] font-medium uppercase tracking-wider text-faint">{g.group}</div>
-            {items.map((it) => (
+          <div key={g.group ?? gi} className={cx(g.group && 'pt-2')}>
+            {g.group && (
+              <button onClick={() => setOpen({ ...open, [g.group!]: !isOpen })}
+                className="flex w-full items-center justify-between rounded-md px-2 py-1 text-[11px] font-medium text-faint hover:text-muted cursor-pointer">
+                {g.group}
+                <ChevronRight size={12} className={cx('transition-transform', isOpen && 'rotate-90')} />
+              </button>
+            )}
+            {isOpen && items.map((it) => (
               <NavLink key={it.to} to={it.to} end={it.to === '/'} onClick={onPick}
-                className={({ isActive }) => cx('flex items-center gap-2.5 rounded-md px-2 py-[6px] text-[13px] transition', isActive ? 'bg-surface-3 text-fg' : 'text-muted hover:bg-surface-2 hover:text-fg')}>
-                <it.icon size={15} strokeWidth={1.8} />
+                className={({ isActive }) => cx('flex items-center gap-2.5 rounded-md px-2 py-[7px] text-[13px] transition-colors', isActive ? 'bg-surface-3 text-fg' : 'text-muted hover:bg-surface-2 hover:text-fg')}>
+                <it.icon size={15} strokeWidth={1.7} />
                 {it.label}
                 {it.to === '/tasks' && myOpen > 0 && <span className="tnum ml-auto text-[11px] text-faint">{myOpen}</span>}
               </NavLink>
@@ -84,7 +92,7 @@ function Sidebar() {
   const { me } = useApp()
   return (
     <aside className="hidden w-56 shrink-0 flex-col border-r border-line bg-surface lg:flex">
-      <div className="py-4"><Logo /></div>
+      <div className="py-5"><Logo /></div>
       <NavList />
       <div className="border-t border-line p-3">
         <NavLink to="/settings" className="flex items-center gap-2.5 rounded-md px-2 py-[6px] text-[13px] text-muted hover:bg-surface-2 hover:text-fg"><Settings size={15} strokeWidth={1.8} /> Settings</NavLink>
@@ -205,7 +213,7 @@ export function Shell() {
       {mobileNav && (
         <div className="fixed inset-0 z-50 bg-black/60 lg:hidden" onClick={() => setMobileNav(false)}>
           <div className="flex h-full w-64 flex-col bg-surface" onClick={(e) => e.stopPropagation()}>
-            <div className="py-4"><Logo /></div>
+            <div className="py-5"><Logo /></div>
             <NavList onPick={() => setMobileNav(false)} />
           </div>
         </div>

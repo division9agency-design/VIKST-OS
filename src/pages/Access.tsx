@@ -8,7 +8,7 @@ const modules: { id: ModuleId; label: string }[] = [
   { id: 'home', label: 'Dashboard' }, { id: 'tasks', label: 'Tasks' }, { id: 'clients', label: 'Clients' }, { id: 'strategy', label: 'Strategy' },
   { id: 'creative', label: 'Creative Engine' }, { id: 'video', label: 'Video' }, { id: 'launch', label: 'Launch' }, { id: 'optimize', label: 'Media buying' },
   { id: 'support', label: 'Support' }, { id: 'reports', label: 'Reports' }, { id: 'portal', label: 'Client portal' }, { id: 'agents', label: 'Agents' },
-  { id: 'network', label: 'Network' }, { id: 'capacity', label: 'ROI' }, { id: 'access', label: 'Team & Access' },
+  { id: 'capacity', label: 'Capacity' }, { id: 'access', label: 'Team & Access' },
 ]
 
 const tempPassword = () => Array.from({ length: 14 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%'[Math.floor(Math.random() * 60)]).join('')

@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { Check, CheckCircle2, Circle, Loader2, Rocket, Tag, Users, Wallet } from 'lucide-react'
+import { Check, CheckCircle2, Circle, ExternalLink, Loader2, Lock, Rocket, Tag, TriangleAlert, Users, Wallet } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { accountChecks } from '../components/ClientConnectionsPanel'
 import { brandById } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Badge, Button, Card, CardHeader, Chip, PageHeader, TimeSaved, cx } from '../components/ui'
+import { Badge, Button, Card, CardHeader, Chip, PageHeader, TimeSaved, Toggle, cx } from '../components/ui'
 import { CreativeTile, type Format } from '../components/CreativeTile'
 
-const checks = [
+const baseChecks = [
   'Pixel / Conversions API firing on purchase',
   'All landing page links return 200',
   'UTM parameters on every ad',
@@ -24,26 +26,36 @@ const audiences = [
 ]
 
 export default function Launch() {
-  const { brandId, toast, addHours, batches, updateBatch, myClients, setBrandId } = useApp()
+  const { brandId, toast, addHours, batches, updateBatch, myClients, setBrandId, connFor } = useApp()
   const [batchId, setBatchId] = useState<string | null>(null)
   const ready = batches.filter((b) => b.status === 'ready' && myClients.some((c) => c.id === b.client))
   const brand = brandById(brandId)
   const [step, setStep] = useState(0)
-  const [platforms, setPlatforms] = useState(['Meta', 'TikTok'])
+  const conn = connFor(brandId)
+  const linked = conn.ads.filter((a) => a.status !== 'not_connected')
+  const [platforms, setPlatforms] = useState<string[]>([])
+  const [paused, setPaused] = useState(true)
   const [budget, setBudget] = useState(2500)
   const [checked, setChecked] = useState(0)
   const [launched, setLaunched] = useState(false)
   const [selected, setSelected] = useState<number[]>([0, 1, 2, 3, 4, 5])
 
-  useEffect(() => { setStep(0); setLaunched(false); setChecked(0) }, [brandId])
+  useEffect(() => { setStep(0); setLaunched(false); setChecked(0); setPlatforms(linked.filter((a) => a.platform !== 'Google').slice(0, 2).map((a) => a.platform)) }, [brandId]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const targets = linked.filter((a) => platforms.includes(a.platform))
+  const checks = [
+    ...targets.flatMap((a) => accountChecks(a, brand.name).map((c) => ({ label: `${a.platform}: ${c.label}`, ok: c.ok }))),
+    ...baseChecks.map((label) => ({ label, ok: true })),
+  ]
+  const blocked = checks.filter((c) => !c.ok)
 
   useEffect(() => {
     if (step !== 2) return
     setChecked(0)
     let i = 0
-    const id = setInterval(() => { i++; setChecked(i); if (i >= checks.length) clearInterval(id) }, 350)
+    const id = setInterval(() => { i++; setChecked(i); if (i >= checks.length) clearInterval(id) }, 160)
     return () => clearInterval(id)
-  }, [step])
+  }, [step, checks.length])
 
   const code = brand.initials
   const campaignName = `${code}_${platforms[0]?.toUpperCase() ?? 'META'}_PROS_Conv_${new Date().getFullYear()}12_RoyalLaunch`
@@ -55,7 +67,7 @@ export default function Launch() {
       <PageHeader
         eyebrow="Ad launching"
         title="Launch Center"
-        sub="Approved creatives go straight into a campaign that follows your naming, audience and budget rules. A pre-flight check catches mistakes before money is spent."
+        sub="Approved creatives go into the client's own ad account, with your naming, audience and budget rules. Every launch first checks it is the right account."
         right={<TimeSaved manual="2.5 h" ai="3 min" />}
       />
 
@@ -104,11 +116,18 @@ export default function Launch() {
       {step === 1 && (
         <div className="grid gap-4 xl:grid-cols-3">
           <Card className="xl:col-span-2">
-            <CardHeader title="Campaign setup" sub="Pre-filled by Launch Agent from the brief and your playbook" right={<Button variant="primary" onClick={() => setStep(2)}>Run pre-flight</Button>} />
+            <CardHeader title="Campaign setup" sub="Pre-filled by Launch Agent from the brief and your playbook" right={<Button variant="primary" disabled={!targets.length} onClick={() => setStep(2)}>Run pre-flight</Button>} />
             <div className="space-y-5 p-5">
               <div>
-                <div className="mb-2 text-xs text-muted">Platforms</div>
-                <div className="flex gap-2">{['Meta', 'TikTok', 'Snapchat'].map((p) => <Chip key={p} active={platforms.includes(p)} onClick={() => setPlatforms((x) => (x.includes(p) ? x.filter((y) => y !== p) : [...x, p]))}>{p}</Chip>)}</div>
+                <div className="mb-2 text-xs text-muted">Platforms (only {brand.name}'s own linked accounts)</div>
+                <div className="flex flex-wrap gap-2">
+                  {(['Meta', 'TikTok', 'Snapchat'] as const).map((p) => {
+                    const a = linked.find((x) => x.platform === p)
+                    return a
+                      ? <Chip key={p} active={platforms.includes(p)} onClick={() => setPlatforms((x) => (x.includes(p) ? x.filter((y) => y !== p) : [...x, p]))}>{p}</Chip>
+                      : <span key={p} className="rounded-full border border-dashed border-line px-3 py-1 text-xs text-faint">{p} · not linked</span>
+                  })}
+                </div>
               </div>
               <div>
                 <div className="mb-2 flex items-center gap-1.5 text-xs text-muted"><Tag size={12} /> Auto naming</div>
@@ -133,28 +152,49 @@ export default function Launch() {
               </div>
             </div>
           </Card>
+          <div className="space-y-4">
+          <Card>
+            <CardHeader title="Destination" sub="Ads can only go to these accounts" icon={<Lock size={14} />} right={<Link to={`/clients/${brand.id}`} className="text-[11px] text-muted hover:text-fg">Manage</Link>} />
+            <div className="divide-y divide-line">
+              {targets.length === 0 && <div className="px-5 py-4 text-[13px] text-muted">Pick at least one platform.</div>}
+              {targets.map((a) => (
+                <div key={a.platform} className="px-5 py-3 text-[13px]">
+                  <div className="flex items-center justify-between gap-2"><span className="font-medium">{a.platform}</span>{a.status === 'verified' ? <Badge tone="success">Verified</Badge> : <Badge tone="warning">Needs attention</Badge>}</div>
+                  <div className="mt-0.5 text-muted">{a.accountName}</div>
+                  <div className="font-mono text-[11px] text-faint">{a.accountId} · {a.currency}</div>
+                </div>
+              ))}
+            </div>
+          </Card>
           <Card className="p-5">
             <div className="text-sm font-semibold">Summary</div>
             <div className="mt-4 space-y-3 text-sm">
-              {[['Client', brand.name], ['Creatives', `${selected.length} ads`], ['Platforms', platforms.join(', ')], ['Objective', 'Purchases'], ['Daily budget', `AED ${budget.toLocaleString()}`], ['Est. monthly', `AED ${(budget * 30).toLocaleString()}`], ['UTMs', 'utm_source={platform}&utm_campaign={name}']].map(([k, v]) => (
+              {[['Client', brand.name], ['Creatives', `${selected.length} ads`], ['Platforms', platforms.join(', ') || '-'], ['Objective', 'Purchases'], ['Daily budget', `AED ${budget.toLocaleString()}`], ['Est. monthly', `AED ${(budget * 30).toLocaleString()}`], ['UTMs', 'utm_source={platform}&utm_campaign={name}']].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4"><span className="text-muted">{k}</span><span className="text-right">{v}</span></div>
               ))}
             </div>
           </Card>
+          </div>
         </div>
       )}
 
       {step === 2 && (
         <Card className="mx-auto max-w-2xl">
-          <CardHeader title="Pre-flight check" sub="Nothing goes live until everything is green" right={checked >= checks.length && <Button variant="ai" onClick={() => setStep(3)}><Rocket size={15} /> Ready to launch</Button>} />
-          <div className="space-y-1 p-4">
+          <CardHeader title="Pre-flight check" sub="First the client's account, then the ads. Nothing goes live until everything is green." right={checked >= checks.length && blocked.length === 0 && <Button variant="primary" onClick={() => setStep(3)}><Rocket size={15} /> Ready to launch</Button>} />
+          <div className="space-y-0.5 p-4">
             {checks.map((c, i) => (
-              <div key={c} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm">
-                {i < checked ? <CheckCircle2 size={17} className="text-success" /> : i === checked ? <Loader2 size={17} className="animate-spin text-accent" /> : <Circle size={17} className="text-faint" />}
-                <span className={i < checked ? '' : 'text-muted'}>{c}</span>
+              <div key={c.label} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-[13px]">
+                {i < checked ? (c.ok ? <CheckCircle2 size={16} className="text-success" /> : <TriangleAlert size={16} className="text-warning" />) : i === checked ? <Loader2 size={16} className="animate-spin text-accent" /> : <Circle size={16} className="text-faint" />}
+                <span className={i < checked ? (c.ok ? '' : 'text-warning') : 'text-muted'}>{c.label}</span>
               </div>
             ))}
           </div>
+          {checked >= checks.length && blocked.length > 0 && (
+            <div className="mx-4 mb-4 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-[13px] text-warning">
+              Launch blocked: {blocked.map((b) => b.label).join(', ')}. The account manager gets a task to ask the client. You can also launch without that platform.
+              <div className="mt-2"><Button size="sm" onClick={() => { setPlatforms(platforms.filter((p) => !blocked.some((b) => b.label.startsWith(p + ':')))); setStep(1) }}>Remove that platform</Button></div>
+            </div>
+          )}
         </Card>
       )}
 
@@ -163,17 +203,29 @@ export default function Launch() {
           {!launched ? (
             <>
               <div className="bg-primary mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"><Rocket className="text-primary-fg" /></div>
-              <div className="mt-5 text-lg font-semibold">Launch {selected.length} ads on {platforms.join(' + ')}?</div>
-              <div className="mt-1 text-sm text-muted">AED {budget.toLocaleString()} / day · The Optimization Copilot starts watching immediately.</div>
-              <Button variant="ai" className="mt-6" onClick={() => { setLaunched(true); addHours(2.5); if (batchId) updateBatch(batchId, { status: 'launched' }); toast('Campaign live (demo, no real ads launched)') }}><Rocket size={15} /> Launch campaign</Button>
+              <div className="mt-5 text-lg font-semibold">Launch {selected.length} ads for {brand.name}?</div>
+              <div className="mt-1 text-sm text-muted">Into {targets.map((a) => `${a.platform} ${a.accountId}`).join(' and ')} · AED {budget.toLocaleString()} / day</div>
+              <div className="mx-auto mt-5 flex w-fit flex-col items-start gap-1 rounded-lg border border-line bg-surface-2 px-4 py-3 text-left">
+                <Toggle on={paused} onChange={setPaused} label="Create as paused, I'll switch it on in Ads Manager" />
+              </div>
+              <Button variant="primary" className="mt-6" onClick={() => { setLaunched(true); addHours(2.5); if (batchId) updateBatch(batchId, { status: 'launched' }); toast(paused ? 'Campaign created as paused (demo)' : 'Campaign live (demo, no real ads launched)') }}><Rocket size={15} /> {paused ? 'Create campaign' : 'Launch campaign'}</Button>
             </>
           ) : (
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
               <motion.div initial={{ y: 0 }} animate={{ y: -20 }} transition={{ duration: 0.6 }} className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/15"><CheckCircle2 size={34} className="text-success" /></motion.div>
-              <div className="text-lg font-semibold">Campaign is live</div>
+              <div className="text-lg font-semibold">{paused ? 'Campaign created, paused' : 'Campaign is live'}</div>
               <div className="mt-1 font-mono text-xs text-muted">{campaignName}</div>
+              <div className="mt-5 space-y-2 text-left">
+                {targets.map((a, i) => (
+                  <div key={a.platform} className="flex items-center gap-3 rounded-lg border border-line px-4 py-2.5 text-[13px]">
+                    <CheckCircle2 size={15} className="text-success" />
+                    <div className="flex-1">{a.platform} · {a.accountName}<div className="font-mono text-[11px] text-faint">{a.accountId} · campaign id 2385{(7710 + i * 391).toString()}0045</div></div>
+                    <Button size="sm" variant="ghost" onClick={() => toast(`Opens ${a.platform} Ads Manager on this campaign (demo)`)}><ExternalLink size={12} /> Open</Button>
+                  </div>
+                ))}
+              </div>
               <div className="mt-6 grid grid-cols-3 gap-3 text-sm">
-                <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Ads</div><div className="font-semibold">{selected.length * platforms.length}</div></div>
+                <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Ads</div><div className="font-semibold">{selected.length * targets.length}</div></div>
                 <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Time to launch</div><div className="font-semibold">3 min</div></div>
                 <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Errors</div><div className="font-semibold text-success">0</div></div>
               </div>

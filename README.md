@@ -7,7 +7,7 @@ Clickable front-end prototype of an AI operating system for VIKST, a UAE perform
 **Demo sign-in.** Every role has a demo account (listed on the sign-in screen). Password `Vikst2027!`, 2FA code `246810`. Sign-in and permissions run in the browser for this prototype only; the production build needs a real auth backend.
 
 ## Roles
-Viktor (Owner / Admin) sees everything: business dashboard, Network, ROI, Team & Access (add employees, roles and permissions, security, audit log). Employees (creative lead, designer, video editor, media buyer, strategist, account manager, community manager) only see the modules and clients their role allows, with their own dashboard and KPIs.
+Viktor (Owner / Admin) sees everything: business dashboard, Capacity planner, Team & Access (add employees, roles and permissions, security, audit log). Employees (creative lead, designer, video editor, media buyer, strategist, account manager, community manager) only see the modules and clients their role allows, with their own dashboard and KPIs.
 
 ## Modules
 | Route | Module |
@@ -22,9 +22,10 @@ Viktor (Owner / Admin) sees everything: business dashboard, Network, ROI, Team &
 | `/optimize` | Media Buying copilot |
 | `/support` | Customer Support |
 | `/reports`, `/portal` | Client Reports, Client Portal preview |
-| `/agents` | AI Agents by layer (hover a layer to highlight its agents) |
-| `/network` | Network graph of clients, people, agents, layers, competitors |
-| `/capacity` | ROI & Capacity calculator |
+| `/agents` | Automations by layer, built and maintained by D9 (hover a layer to highlight them) |
+| `/capacity` | Capacity planner: load per role, bottleneck, room for new clients, hires needed |
+| `/clients/:id` → Accounts | Client ad accounts (Meta, TikTok, Snapchat, Google), Shopify, Drive, WhatsApp, with verification checks |
+| `/settings` | Personal connections per employee (Google Drive, Gmail, Calendar, WhatsApp, Slack) |
 | `/access` | Team & Access (owner only) |
 
 ## Re-theming
