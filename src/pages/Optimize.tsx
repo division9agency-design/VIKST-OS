@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, Bell, Check, Gauge, Plus, Cpu, TrendingUp, X, Zap } from 'lucide-react'
+import { AlertTriangle, Bell, Check, Gauge, Plus, TrendingUp, X, Zap } from 'lucide-react'
 import { ads, brandById, recommendations } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Badge, BrandMark, Button, Card, CardHeader, PageHeader, Sparkline, Stat, Tabs, TimeSaved, Toggle, cx } from '../components/ui'
+import { Badge, BrandMark, Button, Card, CardHeader, PageHeader, Sparkline, Stat, Tabs, Toggle, cx } from '../components/ui'
 
 const rulesInit = [
   { id: 1, text: 'If CPA > 2x target after AED 500 spend → pause ad', on: true },
@@ -30,10 +30,8 @@ export default function Optimize() {
   return (
     <div>
       <PageHeader
-        eyebrow="Media buying"
         title="Media Buying & Optimization"
         sub="The Optimization Copilot watches every ad around the clock and explains in plain English what to do. Your media buyers approve, it executes."
-        right={<TimeSaved manual="2 h / client / day" ai="10 min" />}
       />
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -46,7 +44,7 @@ export default function Optimize() {
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.3fr_1fr]">
         <Card glow>
           <CardHeader
-            title={<span className="flex items-center gap-2"><Cpu size={15} className="text-accent" /> Copilot recommendations ({recs.length})</span>}
+            title={<span className="flex items-center gap-2">Recommendations ({recs.length})</span>}
             sub="Plain-English reasoning, one click to execute"
             right={<Tabs value={mode} onChange={setMode} tabs={[{ id: 'advise', label: 'Advise' }, { id: 'approve', label: 'Approve' }, { id: 'auto', label: 'Autopilot' }]} />}
           />
@@ -97,11 +95,11 @@ export default function Optimize() {
             <CardHeader title="Alerts" sub="Where your team gets notified" icon={<Bell size={16} />} />
             <div className="space-y-2 p-4">
               <div className="rounded-xl bg-[#075e54]/15 p-3 text-[13px]">
-                <div className="mb-1 text-[11px] font-semibold text-success">WhatsApp · VIKST Media Buyers</div>
+                <div className="mb-1 text-[11px] font-medium text-success">WhatsApp · VIKST Media Buyers</div>
                 🔴 Dune Active: DA_UGC_Hook3 ROAS 1.2 (target 2.5). Copilot suggests pause + shift AED 1,500/day. Reply <b>YES</b> to approve.
               </div>
               <div className="rounded-xl bg-accent/10 p-3 text-[13px]">
-                <div className="mb-1 text-[11px] font-semibold text-accent">Slack · #sahra-skin</div>
+                <div className="mb-1 text-[11px] font-medium text-accent">Slack · #sahra-skin</div>
                 🟢 Winner found: SS_Static_Heat_20off at 5.3 ROAS. Budget +20% is ready for approval.
               </div>
             </div>
@@ -127,7 +125,7 @@ export default function Optimize() {
                     <td className="px-4 py-3 text-muted">{a.platform}</td>
                     <td className="px-4 py-3"><Badge tone={a.status === 'Active' ? 'success' : a.status === 'Learning' ? 'accent' : 'neutral'}>{a.status}</Badge></td>
                     <td className="px-4 py-3">AED {a.spend.toLocaleString()}</td>
-                    <td className={cx('px-4 py-3 font-semibold', good ? 'text-success' : a.roas < 2 ? 'text-danger' : '')}>{a.roas}x</td>
+                    <td className={cx('px-4 py-3 font-medium', good ? 'text-success' : a.roas < 2 ? 'text-danger' : '')}>{a.roas}x</td>
                     <td className="px-4 py-3">AED {a.cpa}</td>
                     <td className="px-4 py-3">{a.ctr}%</td>
                     <td className={cx('px-4 py-3', a.freq > 3.5 && 'text-warning')}>{a.freq}</td>

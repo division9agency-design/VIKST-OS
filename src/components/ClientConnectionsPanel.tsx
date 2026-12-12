@@ -72,7 +72,7 @@ export function ClientConnectionsPanel({ clientId, clientName }: { clientId: str
           {conn.ads.map((a, i) => (
             <div key={a.platform + i} className="px-5 py-4">
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-3 text-[11px] font-semibold">{a.platform.slice(0, 2)}</div>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-3 text-[11px] font-medium">{a.platform.slice(0, 2)}</div>
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] font-medium">{a.platform} {a.accountName && <span className="font-normal text-muted">· {a.accountName}</span>}</div>
                   <div className="font-mono text-[11px] text-faint">{a.accountId || 'No account linked yet'}</div>

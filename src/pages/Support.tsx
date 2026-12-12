@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { AlertTriangle, CheckCircle2, Frown, Languages, Meh, MessagesSquare, Send, Smile, Cpu, UserRound } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Frown, Languages, Meh, MessagesSquare, Send, Smile, UserRound } from 'lucide-react'
 import { brandById, tickets } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Badge, BrandMark, Button, Card, CardHeader, PageHeader, Stat, Tabs, TimeSaved, cx, useTypewriter } from '../components/ui'
+import { Badge, BrandMark, Button, Card, CardHeader, PageHeader, Stat, Tabs, cx, useTypewriter } from '../components/ui'
 
 export default function Support() {
   const { toast, addHours } = useApp()
@@ -25,15 +25,13 @@ export default function Support() {
   return (
     <div>
       <PageHeader
-        eyebrow="Community"
         title="Customer Support"
         sub="Every comment and DM on your clients' ads in one inbox. The Comment Agent answers simple questions in English and Arabic, and routes complaints to a human."
-        right={<TimeSaved manual="3 h / day" ai="20 min" />}
       />
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Stat label="Messages today" value="412" hint="comments + DMs" icon={<MessagesSquare size={15} />} />
-        <Stat label="Answered by AI" value="78%" delta="+9%" hint="auto-sent" icon={<Cpu size={15} />} />
+        <Stat label="Answered by AI" value="78%" delta="+9%" hint="auto-sent" />
         <Stat label="Avg. response time" value="2 min" delta="-96%" hint="was ~1 h" icon={<CheckCircle2 size={15} />} />
         <Stat label="Purchase-intent leads" value="37" hint="sent to client" icon={<UserRound size={15} />} />
       </div>
@@ -68,7 +66,7 @@ export default function Support() {
               </div>
             )}
             <div className="ml-auto max-w-md rounded-2xl rounded-tr-sm border border-accent/30 bg-accent/10 p-4">
-              <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-accent"><Cpu size={11} /> AI draft in brand voice</div>
+              <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-accent">Draft in brand voice</div>
               <div className={cx('text-sm', t.lang === 'ar' && t.replyAr && 'font-arabic')} dir={t.lang === 'ar' && t.replyAr ? 'rtl' : 'ltr'}>{typed}</div>
               {t.lang === 'ar' && t.replyAr && <div className="mt-2 border-t border-accent/20 pt-2 text-xs text-muted">{t.reply}</div>}
             </div>

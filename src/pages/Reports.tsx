@@ -1,8 +1,8 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Download, FileBarChart, Send, Cpu } from 'lucide-react'
+import { Download, FileBarChart, Send } from 'lucide-react'
 import { brandById, brands } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Badge, BrandMark, Button, Card, PageHeader, TimeSaved, cx, useTypewriter } from '../components/ui'
+import { Badge, BrandMark, Button, Card, PageHeader, cx, useTypewriter } from '../components/ui'
 import { CreativeTile } from '../components/CreativeTile'
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -18,10 +18,8 @@ export default function Reports() {
   return (
     <div>
       <PageHeader
-        eyebrow="Client reporting"
         title="Client Reports"
         sub="Every Monday the Report Agent writes a clear report per client: results, what worked and what we do next. Account managers review and send."
-        right={<TimeSaved manual="2 h / client / week" ai="5 min" />}
       />
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -37,7 +35,7 @@ export default function Reports() {
           <BrandMark brand={b} size={48} />
           <div>
             <div className="text-xs text-faint">Weekly performance report · 1–7 Dec 2026</div>
-            <div className="text-xl font-semibold">{b.name}</div>
+            <div className="text-xl font-medium">{b.name}</div>
           </div>
           <div className="ml-auto flex gap-2">
             <Button onClick={() => toast('PDF exported (demo)')}><Download size={14} /> Export PDF</Button>
@@ -48,14 +46,14 @@ export default function Reports() {
           {[['Revenue', `AED ${Math.round(b.revenue / 4).toLocaleString()}`, '+18%'], ['Ad spend', `AED ${Math.round(b.spend / 4).toLocaleString()}`, '+6%'], ['ROAS', `${b.roas}x`, '+0.4'], ['New customers', Math.round(b.revenue / 4 / 420).toLocaleString(), '+22%']].map(([k, v, d]) => (
             <div key={k} className="bg-surface p-5">
               <div className="text-xs text-faint">{k}</div>
-              <div className="mt-1 text-xl font-semibold">{v}</div>
+              <div className="mt-1 text-xl font-medium">{v}</div>
               <div className="text-xs text-success">{d} vs last week</div>
             </div>
           ))}
         </div>
         <div className="grid gap-6 p-6 xl:grid-cols-[1.4fr_1fr]">
           <div>
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><Cpu size={14} className="text-accent" /> Summary</div>
+            <div className="mb-3 flex items-center gap-2 text-sm font-medium">Summary</div>
             <p className="text-[14px] leading-relaxed text-muted">{typed}</p>
             <div className="mt-6 h-56">
               <ResponsiveContainer width="100%" height="100%">
@@ -72,7 +70,7 @@ export default function Reports() {
           </div>
           <div className="space-y-5">
             <div>
-              <div className="mb-3 text-sm font-semibold">Top creatives</div>
+              <div className="mb-3 text-sm font-medium">Top creatives</div>
               <div className="grid grid-cols-3 gap-3">
                 {[0, 1, 2].map((i) => (
                   <div key={i}>
@@ -83,7 +81,7 @@ export default function Reports() {
               </div>
             </div>
             <div>
-              <div className="mb-2 text-sm font-semibold">Next week</div>
+              <div className="mb-2 text-sm font-medium">Next week</div>
               {['Scale winning static +20%', 'Launch 6 new UGC hooks from Video Studio', 'Pause 2 fatigued ads', 'Test Arabic-first creative set'].map((x) => (
                 <div key={x} className="flex items-center gap-2 py-1 text-[13px] text-muted"><FileBarChart size={13} className="text-accent" /> {x}</div>
               ))}

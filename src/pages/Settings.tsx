@@ -47,7 +47,7 @@ export default function Settings() {
               const on = myTools.includes(t.id)
               return (
                 <div key={t.id} className="flex items-center gap-3 px-5 py-3.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-3 text-[11px] font-semibold">{t.label.split(' ').map((w) => w[0]).join('').slice(0, 2)}</div>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-3 text-[11px] font-medium">{t.label.split(' ').map((w) => w[0]).join('').slice(0, 2)}</div>
                   <div className="flex-1"><div className="text-[13px]">{t.label}</div><div className="text-[11px] text-faint">{t.desc}</div></div>
                   <div className="hidden text-right text-[11px] text-faint md:block"><Lock size={10} className="mr-1 inline" />{t.scope}</div>
                   {on

@@ -5,7 +5,7 @@ import { useApp } from '../components/AppState'
 import { Avatar, Badge, BrandMark, Button, Card, Field, Modal, PageHeader, inputCls } from '../components/ui'
 
 export default function Clients() {
-  const { myClients, users, competitors, isOwner, addClient, toast } = useApp()
+  const { myClients, users, competitors, isOwner, addClient, toast, connFor } = useApp()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [cat, setCat] = useState('')
@@ -23,21 +23,22 @@ export default function Clients() {
           const comps = competitors.filter((x) => x.client === c.id)
           return (
             <Link key={c.id} to={`/clients/${c.id}`}>
-              <Card className="p-5 transition hover:border-line-strong">
+              <Card className="p-5 transition-colors hover:border-line-strong">
                 <div className="flex items-center gap-3">
                   <BrandMark brand={c} size={40} />
                   <div className="min-w-0 flex-1">
                     <div className="font-medium">{c.name}</div>
                     <div className="text-xs text-faint">{c.category} · {c.city}</div>
+                    <div className="mt-0.5 font-mono text-[11px] text-faint">{connFor(c.id).ads.filter((a) => a.status === 'verified').length} of {connFor(c.id).ads.length} ad accounts verified</div>
                   </div>
                   <Badge tone={c.status === 'Needs attention' ? 'danger' : c.status === 'Scaling' ? 'success' : 'neutral'}>{c.status}</Badge>
                   <ChevronRight size={16} className="text-faint" />
                 </div>
                 <div className="mt-5 grid grid-cols-4 gap-3 text-xs">
-                  <div><div className="text-faint">ROAS</div><div className="tnum mt-0.5 text-sm font-semibold">{c.roas}x</div></div>
-                  <div><div className="text-faint">Spend / mo</div><div className="tnum mt-0.5 text-sm font-semibold">{Math.round(c.spend / 1000)}k</div></div>
-                  <div><div className="text-faint">Revenue / mo</div><div className="tnum mt-0.5 text-sm font-semibold">{Math.round(c.revenue / 1000)}k</div></div>
-                  <div><div className="text-faint">Competitors</div><div className="tnum mt-0.5 text-sm font-semibold">{comps.length}</div></div>
+                  <div><div className="text-faint">ROAS</div><div className="tnum mt-0.5 text-sm font-medium">{c.roas}x</div></div>
+                  <div><div className="text-faint">Spend / mo</div><div className="tnum mt-0.5 text-sm font-medium">{Math.round(c.spend / 1000)}k</div></div>
+                  <div><div className="text-faint">Revenue / mo</div><div className="tnum mt-0.5 text-sm font-medium">{Math.round(c.revenue / 1000)}k</div></div>
+                  <div><div className="text-faint">Competitors</div><div className="tnum mt-0.5 text-sm font-medium">{comps.length}</div></div>
                 </div>
                 <div className="mt-4 flex items-center gap-2 border-t border-line pt-3">
                   <div className="flex -space-x-1.5">{team.slice(0, 6).map((u) => <div key={u.id} className="rounded-full ring-2 ring-surface"><Avatar name={u.name} size={22} /></div>)}</div>

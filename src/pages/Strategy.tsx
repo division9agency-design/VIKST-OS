@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FileText, Lightbulb, Radar, Send, Cpu, Image, Film, Timer } from 'lucide-react'
+import { FileText, Lightbulb, Radar, Send, Image, Film, Timer } from 'lucide-react'
 import { angles, brandById, competitorAds } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Badge, Button, Card, CardHeader, PageHeader, Progress, TimeSaved, cx, useTypewriter } from '../components/ui'
+import { Badge, Button, Card, CardHeader, PageHeader, Progress, cx, useTypewriter } from '../components/ui'
 
 function buildBrief(brandName: string, angle: string, category: string) {
   return `CREATIVE BRIEF: ${angle.toUpperCase()}
@@ -60,10 +60,8 @@ export default function Strategy() {
   return (
     <div>
       <PageHeader
-        eyebrow="Creative strategy"
         title="Strategy & Briefs"
         sub="Competitor Radar watches the ad libraries 24/7. The Angle Bank turns that into ideas for each client, and the Brief Writer turns an idea into a full brief in seconds."
-        right={<TimeSaved manual="3 h / brief" ai="1 min" />}
       />
 
       <div className="grid gap-4 xl:grid-cols-[1fr_1.2fr]">
@@ -79,7 +77,7 @@ export default function Strategy() {
                     <div className="text-[13px] font-medium">{c.hook}</div>
                     <div className="mt-1 flex flex-wrap gap-1.5"><Badge>{c.brand}</Badge><Badge tone="accent">{c.angle}</Badge><Badge>{c.format}</Badge></div>
                   </div>
-                  <div className="text-right text-xs"><div className={cx('font-semibold', c.days > 30 ? 'text-success' : 'text-muted')}>{c.days} days</div><div className="text-faint">active</div></div>
+                  <div className="text-right text-xs"><div className={cx('font-medium', c.days > 30 ? 'text-success' : 'text-muted')}>{c.days} days</div><div className="text-faint">active</div></div>
                 </div>
               ))}
             </div>
@@ -93,7 +91,7 @@ export default function Strategy() {
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">{a.title}</span>
                     <span className="ml-auto text-xs text-faint">score</span>
-                    <span className="text-sm font-semibold text-accent">{a.score}</span>
+                    <span className="text-sm font-medium text-accent">{a.score}</span>
                   </div>
                   <div className="mt-1 text-xs text-muted">{a.reason}</div>
                   <div className="mt-2 text-[11px] text-accent">{selected === i ? 'Brief generated →' : 'Click to write brief →'}</div>
@@ -107,12 +105,12 @@ export default function Strategy() {
           <CardHeader title="Brief Builder" sub={selected === null ? 'Pick an angle to start' : 'Written by Brief Writer agent, edit anything'} icon={<FileText size={16} />} right={selected !== null && <Badge tone="success"><Timer size={11} /> 41 sec</Badge>} />
           {selected === null ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center text-muted">
-              <Cpu className="text-accent" />
+              <FileText className="text-faint" />
               <div className="text-sm">Choose an angle on the left.<br />The agent writes a full brief: goal, audience, hooks, deliverables and shotlist.</div>
             </div>
           ) : (
             <>
-              <pre className="flex-1 whitespace-pre-wrap p-5 font-sans text-[13px] leading-relaxed text-fg">{typed}<span className="animate-pulse text-accent">▍</span></pre>
+              <pre className="flex-1 whitespace-pre-wrap p-5 font-sans text-[13px] leading-relaxed text-fg">{typed}<span className="text-faint">▍</span></pre>
               <div className="flex flex-wrap gap-2 border-t border-line p-4">
                 <Button variant="primary" onClick={() => { toast('Brief sent to Creative Engine'); navigate('/creative') }}><Image size={15} /> Send to Creative Engine</Button>
                 <Button onClick={() => { toast('Brief sent to Video Studio'); navigate('/video') }}><Film size={15} /> Send to Video Studio</Button>

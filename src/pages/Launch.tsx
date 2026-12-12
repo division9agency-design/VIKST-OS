@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { accountChecks } from '../components/ClientConnectionsPanel'
 import { brandById } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Badge, Button, Card, CardHeader, Chip, PageHeader, TimeSaved, Toggle, cx } from '../components/ui'
+import { Badge, Button, Card, CardHeader, Chip, PageHeader, Toggle, cx } from '../components/ui'
 import { CreativeTile, type Format } from '../components/CreativeTile'
 
 const baseChecks = [
@@ -65,10 +65,8 @@ export default function Launch() {
   return (
     <div>
       <PageHeader
-        eyebrow="Ad launching"
         title="Launch Center"
         sub="Approved creatives go into the client's own ad account, with your naming, audience and budget rules. Every launch first checks it is the right account."
-        right={<TimeSaved manual="2.5 h" ai="3 min" />}
       />
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -167,7 +165,7 @@ export default function Launch() {
             </div>
           </Card>
           <Card className="p-5">
-            <div className="text-sm font-semibold">Summary</div>
+            <div className="text-sm font-medium">Summary</div>
             <div className="mt-4 space-y-3 text-sm">
               {[['Client', brand.name], ['Creatives', `${selected.length} ads`], ['Platforms', platforms.join(', ') || '-'], ['Objective', 'Purchases'], ['Daily budget', `AED ${budget.toLocaleString()}`], ['Est. monthly', `AED ${(budget * 30).toLocaleString()}`], ['UTMs', 'utm_source={platform}&utm_campaign={name}']].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4"><span className="text-muted">{k}</span><span className="text-right">{v}</span></div>
@@ -203,7 +201,7 @@ export default function Launch() {
           {!launched ? (
             <>
               <div className="bg-primary mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"><Rocket className="text-primary-fg" /></div>
-              <div className="mt-5 text-lg font-semibold">Launch {selected.length} ads for {brand.name}?</div>
+              <div className="mt-5 text-lg font-medium">Launch {selected.length} ads for {brand.name}?</div>
               <div className="mt-1 text-sm text-muted">Into {targets.map((a) => `${a.platform} ${a.accountId}`).join(' and ')} · AED {budget.toLocaleString()} / day</div>
               <div className="mx-auto mt-5 flex w-fit flex-col items-start gap-1 rounded-lg border border-line bg-surface-2 px-4 py-3 text-left">
                 <Toggle on={paused} onChange={setPaused} label="Create as paused, I'll switch it on in Ads Manager" />
@@ -213,7 +211,7 @@ export default function Launch() {
           ) : (
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
               <motion.div initial={{ y: 0 }} animate={{ y: -20 }} transition={{ duration: 0.6 }} className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/15"><CheckCircle2 size={34} className="text-success" /></motion.div>
-              <div className="text-lg font-semibold">{paused ? 'Campaign created, paused' : 'Campaign is live'}</div>
+              <div className="text-lg font-medium">{paused ? 'Campaign created, paused' : 'Campaign is live'}</div>
               <div className="mt-1 font-mono text-xs text-muted">{campaignName}</div>
               <div className="mt-5 space-y-2 text-left">
                 {targets.map((a, i) => (
@@ -225,9 +223,9 @@ export default function Launch() {
                 ))}
               </div>
               <div className="mt-6 grid grid-cols-3 gap-3 text-sm">
-                <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Ads</div><div className="font-semibold">{selected.length * targets.length}</div></div>
-                <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Time to launch</div><div className="font-semibold">3 min</div></div>
-                <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Errors</div><div className="font-semibold text-success">0</div></div>
+                <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Ads</div><div className="font-medium">{selected.length * targets.length}</div></div>
+                <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Time to launch</div><div className="font-medium">3 min</div></div>
+                <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Errors</div><div className="font-medium text-success">0</div></div>
               </div>
               <Button className="mt-6" onClick={() => { setStep(0); setLaunched(false) }}>Set up another campaign</Button>
             </motion.div>

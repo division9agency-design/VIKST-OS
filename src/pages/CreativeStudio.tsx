@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { AlertTriangle, Check, CheckCircle2, Download, FolderUp, Image, Languages, RefreshCw, ShieldCheck, ShoppingBag, Cpu, Wand2 } from 'lucide-react'
+import { AlertTriangle, Check, CheckCircle2, Download, FolderUp, Image, Languages, RefreshCw, ShieldCheck, ShoppingBag, Play } from 'lucide-react'
 import { brandById } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Badge, Button, Card, CardHeader, Chip, PageHeader, Progress, Tabs, TimeSaved, Toggle, cx } from '../components/ui'
+import { Badge, Button, Card, CardHeader, Chip, PageHeader, Progress, Tabs, Toggle, cx } from '../components/ui'
 import { CreativeTile, ProductShape, type Format } from '../components/CreativeTile'
 
 type Phase = 'setup' | 'generating' | 'done'
@@ -60,10 +60,8 @@ export default function CreativeStudio() {
   return (
     <div>
       <PageHeader
-        eyebrow="Graphic design"
         title="Creative Engine"
         sub="Pick products and headlines, choose the output, and generate. Brand QA checks every creative; approved batches go to the Launch Center."
-        right={<TimeSaved manual="16 h" ai="4 min" />}
       />
 
       <div className="sticky top-0 z-20 -mx-1 mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius)] border border-line bg-surface/95 px-4 py-3 backdrop-blur">
@@ -76,7 +74,7 @@ export default function CreativeStudio() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           {phase === 'done' && <span className="text-[12px] text-success">{creatives.filter((c) => c.qa === 'pass').length} of {creatives.length} passed QA</span>}
-          <Button variant="primary" onClick={generate} disabled={phase === 'generating'}><Cpu size={14} /> {phase === 'done' ? 'Generate again' : 'Generate'}</Button>
+          <Button variant="primary" onClick={generate} disabled={phase === 'generating'}><Play size={14} /> {phase === 'done' ? 'Generate again' : 'Generate'}</Button>
         </div>
       </div>
 
@@ -98,7 +96,7 @@ export default function CreativeStudio() {
           </Card>
 
           <Card>
-            <CardHeader title="2. Headlines" sub="Client-approved library" icon={<Languages size={16} />} right={<Button size="sm" variant="ghost" onClick={() => setAiOpen(!aiOpen)}><Wand2 size={13} /> Suggest</Button>} />
+            <CardHeader title="2. Headlines" sub="Client-approved library" icon={<Languages size={16} />} right={<Button size="sm" variant="ghost" onClick={() => setAiOpen(!aiOpen)}>Suggest</Button>} />
             <div className="space-y-2 p-4">
               {brand.headlines.map((h, i) => (
                 <button key={h.en} onClick={() => toggle(heads, i, setHeads)} className={cx('flex w-full items-start gap-3 rounded-lg border p-2.5 text-left transition cursor-pointer', heads.includes(i) ? 'border-accent bg-accent/5' : 'border-line hover:border-line-strong')}>
@@ -110,8 +108,8 @@ export default function CreativeStudio() {
                 </button>
               ))}
               {aiOpen && (
-                <div className="rounded-lg border border-dashed border-accent/40 bg-accent/5 p-3">
-                  <div className="mb-2 flex items-center gap-1.5 text-xs text-accent"><Cpu size={12} /> AI suggestions based on winning ads</div>
+                <div className="rounded-lg border border-dashed border-line-strong p-3">
+                  <div className="mb-2 text-xs text-muted">Suggestions based on winning ads</div>
                   {aiSuggestions.map((s) => (
                     <div key={s} className="flex items-center justify-between py-1 text-[13px] text-muted">
                       {s}
@@ -168,14 +166,13 @@ export default function CreativeStudio() {
 
           {phase === 'generating' && (
             <div className="flex h-full min-h-[600px] flex-col items-center justify-center gap-6 p-10">
-              <div className="bg-primary flex h-14 w-14 items-center justify-center rounded-2xl"><Cpu className="animate-pulse text-primary-fg" /></div>
-              <div className="text-center">
-                <div className="text-lg font-semibold">Rendering {output} creatives…</div>
+                            <div className="text-center">
+                <div className="text-lg font-medium">Rendering {output} creatives…</div>
                 <div className="mt-1 text-sm text-muted">{progress < 30 ? 'Loading brand kit and product packshots' : progress < 65 ? `Rendering ${output} creatives in ${formats.length} formats` : progress < 90 ? 'Brand QA: checking logo, colours, copy length, claims' : 'Building contact sheet'}</div>
               </div>
               <div className="w-full max-w-md"><Progress value={progress} /></div>
               <div className="grid w-full max-w-2xl grid-cols-6 gap-2">
-                {Array.from({ length: 12 }).map((_, i) => <div key={i} className="shimmer aspect-[4/5] rounded-md" style={{ opacity: progress / 100 > i / 12 ? 1 : 0.3 }} />)}
+                {Array.from({ length: 12 }).map((_, i) => <div key={i} className="aspect-[4/5] rounded-md bg-surface-3 transition-opacity duration-300" style={{ opacity: progress / 100 > i / 12 ? 1 : 0.3 }} />)}
               </div>
             </div>
           )}

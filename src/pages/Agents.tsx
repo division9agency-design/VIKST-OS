@@ -55,14 +55,14 @@ export default function Agents() {
       />
 
       <div ref={wrap} className="relative rounded-[var(--radius)] border border-line bg-surface p-5" onMouseLeave={() => { setHoverLayer(null); setHoverAgent(null) }}>
-        <div className="mb-2 text-[10px] font-medium uppercase tracking-wider text-faint">Layers</div>
+        <div className="mb-2 text-[12px] text-faint">Layers</div>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
           {layers.map((l) => {
             const count = agents.filter((a) => a.layers.includes(l.id)).length
             const on = activeLayers.includes(l.id)
             return (
               <div key={l.id} ref={(el) => { layerRefs.current[l.id] = el }} onMouseEnter={() => { setHoverAgent(null); setHoverLayer(l.id) }}
-                className={cx('relative z-10 cursor-default rounded-lg border px-3 py-3 transition-all duration-200', on ? 'border-accent bg-accent/10' : 'border-line bg-surface-2', focus && !on && 'opacity-35')}>
+                className={cx('relative z-10 cursor-default rounded-lg border px-3 py-3 transition-[opacity,border-color,background-color] duration-200', on ? 'border-accent bg-accent/10' : 'border-line bg-surface-2', focus && !on && 'opacity-35')}>
                 <div className="flex items-center justify-between text-[13px] font-medium">{l.label}<span className="tnum text-[11px] font-normal text-faint">{count}</span></div>
                 <div className="mt-0.5 text-[11px] leading-snug text-faint">{l.desc}</div>
               </div>
@@ -72,13 +72,13 @@ export default function Agents() {
 
         <div className="h-16" />
 
-        <div className="mb-2 text-[10px] font-medium uppercase tracking-wider text-faint">Agents</div>
+        <div className="mb-2 text-[12px] text-faint">Automations</div>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
           {agents.map((a) => {
             const on = activeAgents.includes(a.id)
             return (
               <div key={a.id} ref={(el) => { agentRefs.current[a.id] = el }} onMouseEnter={() => { setHoverLayer(null); setHoverAgent(a.id) }} onClick={() => setSelected(a.id)}
-                className={cx('relative z-10 cursor-pointer rounded-lg border p-3 transition-all duration-200', on ? 'border-accent bg-accent/10' : 'border-line bg-surface-2 hover:border-line-strong', focus && !on && 'opacity-25')}>
+                className={cx('relative z-10 cursor-pointer rounded-lg border p-3 transition-[opacity,border-color,background-color] duration-200', on ? 'border-accent bg-accent/10' : 'border-line bg-surface-2 hover:border-line-strong', focus && !on && 'opacity-25')}>
                 <div className="flex items-center gap-2 text-[13px] font-medium"><LiveDot tone={a.status === 'running' ? 'success' : a.status === 'waiting' ? 'warning' : 'muted'} /> {a.name}</div>
                 <div className="mt-1 line-clamp-2 text-[11px] leading-snug text-muted">{a.role}</div>
                 <div className="tnum mt-2 flex gap-3 text-[11px] text-faint"><span>{a.runsToday} runs</span><span>{a.hoursSavedMonth}h/mo</span></div>
@@ -100,15 +100,15 @@ export default function Agents() {
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-3"><Bot size={18} /></div>
-                <div><div className="font-semibold">{sel.name}</div><div className="text-xs text-faint">{sel.module} · built by D9</div></div>
+                <div><div className="font-medium">{sel.name}</div><div className="text-xs text-faint">{sel.module} · built by D9</div></div>
               </div>
               <button onClick={() => setSelected(null)} className="text-faint hover:text-fg cursor-pointer"><X size={18} /></button>
             </div>
             <p className="mt-4 text-sm text-muted">{sel.role}</p>
             <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-lg bg-surface-2 p-3"><div className="tnum text-lg font-semibold">{sel.runsToday}</div><div className="text-[11px] text-faint">runs today</div></div>
-              <div className="rounded-lg bg-surface-2 p-3"><div className="tnum text-lg font-semibold">{sel.hoursSavedMonth}h</div><div className="text-[11px] text-faint">saved / mo</div></div>
-              <div className="rounded-lg bg-surface-2 p-3"><div className="text-lg font-semibold capitalize">{sel.status}</div><div className="text-[11px] text-faint">status</div></div>
+              <div className="rounded-lg bg-surface-2 p-3"><div className="tnum text-lg font-medium">{sel.runsToday}</div><div className="text-[11px] text-faint">runs today</div></div>
+              <div className="rounded-lg bg-surface-2 p-3"><div className="tnum text-lg font-medium">{sel.hoursSavedMonth}h</div><div className="text-[11px] text-faint">saved / mo</div></div>
+              <div className="rounded-lg bg-surface-2 p-3"><div className="text-lg font-medium capitalize">{sel.status}</div><div className="text-[11px] text-faint">status</div></div>
             </div>
             <div className="mt-6 space-y-4 text-[13px]">
               <div><div className="mb-1 flex items-center gap-1.5 text-xs text-faint"><Zap size={12} /> Trigger</div>{sel.trigger}</div>

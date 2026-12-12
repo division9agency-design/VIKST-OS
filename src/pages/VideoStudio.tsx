@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { Captions, Check, CheckCircle2, Film, Pause, Play, Scissors, Cpu, Upload, Wand2 } from 'lucide-react'
+import { Captions, Check, CheckCircle2, Film, Pause, Play, Scissors, Upload, Type, ScanSearch } from 'lucide-react'
 import { brandById } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Badge, Button, Card, CardHeader, Chip, PageHeader, Progress, TimeSaved, cx } from '../components/ui'
+import { Badge, Button, Card, CardHeader, Chip, PageHeader, Progress, cx } from '../components/ui'
 import { ProductShape } from '../components/CreativeTile'
 
 const clips = [
@@ -48,7 +48,7 @@ function VideoFrame({ brandId, line, ar, playing, aspect = '9 / 16', hook }: { b
       </motion.div>
       <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-black/50 to-transparent" />
       {hook && <div className="absolute left-[5cqw] top-[5cqw] rounded bg-black/60 px-[3cqw] py-[1cqw] text-[5cqw] text-white">Hook: {hook}</div>}
-      <div dir={ar ? 'rtl' : 'ltr'} className={cx('absolute inset-x-[6cqw] bottom-[14cqw] rounded-md bg-black/70 px-[4cqw] py-[2.5cqw] text-center text-[6.5cqw] font-semibold leading-tight text-white', ar && 'font-arabic')}>
+      <div dir={ar ? 'rtl' : 'ltr'} className={cx('absolute inset-x-[6cqw] bottom-[14cqw] rounded-md bg-black/70 px-[4cqw] py-[2.5cqw] text-center text-[6.5cqw] font-medium leading-tight text-white', ar && 'font-arabic')}>
         {line}
       </div>
       {playing && <div className="absolute bottom-0 left-0 h-[1.5cqw] w-full bg-white/20"><motion.div className="h-full" style={{ background: b.colors.accent }} animate={{ width: ['0%', '100%'] }} transition={{ duration: 6, repeat: Infinity, ease: 'linear' }} /></div>}
@@ -82,10 +82,8 @@ export default function VideoStudio() {
   return (
     <div>
       <PageHeader
-        eyebrow="Video editing"
         title="Video Studio"
         sub="Drop in raw UGC or product footage. AI finds the best moments, cuts multiple hooks, adds English and Arabic subtitles and exports every format."
-        right={<TimeSaved manual="9 h" ai="6 min" />}
       />
 
       <div className="grid gap-4 xl:grid-cols-[320px_1fr]">
@@ -109,7 +107,7 @@ export default function VideoStudio() {
           </Card>
           <Card className="p-4">
             <div className="mb-3 text-xs text-muted">What the AI does</div>
-            {[['Finds the best moments', Scissors], ['Writes 6 hook variants', Wand2], ['Subtitles EN + AR', Captions], ['Exports 9:16, 4:5, 1:1', Film]].map(([l, I]) => {
+            {[['Finds the best moments', Scissors], ['Writes 6 hook variants', Type], ['Subtitles EN + AR', Captions], ['Exports 9:16, 4:5, 1:1', Film]].map(([l, I]) => {
               const Icon = I as typeof Film
               return <div key={l as string} className="flex items-center gap-2 py-1.5 text-[13px]"><Icon size={14} className="text-accent" /> {l as string}</div>
             })}
@@ -121,7 +119,7 @@ export default function VideoStudio() {
             <CardHeader
               title={clips.find((c) => c.id === clip)?.name}
               sub="AI timeline: detected moments are colour-coded"
-              right={phase === 'idle' ? <Button variant="ai" onClick={() => run('analyzing', 'analyzed')}><Cpu size={15} /> Analyse footage</Button> : phase === 'analyzed' ? <Button variant="ai" onClick={() => run('rendering', 'done', 9)}><Scissors size={15} /> Cut 6 variants</Button> : phase === 'done' ? <Badge tone="success"><CheckCircle2 size={12} /> 6 variants ready</Badge> : null}
+              right={phase === 'idle' ? <Button variant="ai" onClick={() => run('analyzing', 'analyzed')}><ScanSearch size={15} /> Analyse footage</Button> : phase === 'analyzed' ? <Button variant="ai" onClick={() => run('rendering', 'done', 9)}><Scissors size={15} /> Cut 6 variants</Button> : phase === 'done' ? <Badge tone="success"><CheckCircle2 size={12} /> 6 variants ready</Badge> : null}
             />
             <div className="grid gap-6 p-5 md:grid-cols-[220px_1fr]">
               <div className="relative">
@@ -133,7 +131,7 @@ export default function VideoStudio() {
                   {Array.from({ length: 60 }).map((_, i) => <div key={i} className="absolute bottom-0 w-[1.2%] rounded-t bg-faint/40" style={{ left: `${i * 1.66}%`, height: `${20 + Math.abs(Math.sin(i * 1.7)) * 60}%` }} />)}
                   {phase !== 'idle' && phase !== 'analyzing' && segments.map((s) => (
                     <motion.div key={s.type} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-y-0 border-x-2" style={{ left: `${s.start}%`, width: `${s.len}%`, background: `color-mix(in srgb, ${s.color} 25%, transparent)`, borderColor: s.color }}>
-                      <span className="absolute left-1 top-1 rounded px-1 text-[9px] font-semibold text-white" style={{ background: s.color }}>{s.type}</span>
+                      <span className="absolute left-1 top-1 rounded px-1 text-[9px] font-medium text-white" style={{ background: s.color }}>{s.type}</span>
                     </motion.div>
                   ))}
                   {playing && <div className="playhead absolute inset-y-0 w-0.5 bg-fg" />}

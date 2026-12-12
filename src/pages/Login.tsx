@@ -37,7 +37,7 @@ export default function Login() {
       <div className="flex flex-col justify-between p-8 lg:p-12">
         <Logo size="lg" />
         <div className="mx-auto w-full max-w-sm">
-          <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+          <h1 className="text-2xl font-medium tracking-tight">Sign in</h1>
           <p className="mt-1 text-sm text-muted">The workspace for the VIKST team.</p>
 
           {step === 'creds' ? (
@@ -83,7 +83,7 @@ export default function Login() {
       </div>
 
       <div className="hidden border-l border-line bg-surface p-8 lg:block">
-        <div className="text-xs font-medium uppercase tracking-wider text-faint">Demo accounts</div>
+        <div className="text-xs text-faint">Demo accounts</div>
         <p className="mt-2 text-[13px] text-muted">Each role sees a different workspace. Click a person to fill in the email.</p>
         <div className="mt-3 rounded-md border border-line bg-surface-2 px-3 py-2 text-xs text-muted">Password <code className="text-fg">{DEMO_PASSWORD}</code> · 2FA code <code className="text-fg">{DEMO_2FA}</code></div>
         <div className="mt-4 space-y-1">

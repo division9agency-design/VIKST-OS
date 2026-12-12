@@ -3,6 +3,8 @@ import { Clock } from 'lucide-react'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
+const tidy = (s: string) => (/\.\s/.test(s) ? s : s.replace(/\.$/, ''))
+
 export function Card({ children, className, glow }: { children: ReactNode; className?: string; glow?: boolean }) {
   return (
     <div className={cx('rounded-[var(--radius)] border border-line bg-surface', glow && 'ai-glow', className)}>
@@ -17,8 +19,8 @@ export function CardHeader({ title, sub, right, icon }: { title: ReactNode; sub?
       <div className="flex items-start gap-3">
         {icon && <div className="mt-0.5 text-muted">{icon}</div>}
         <div>
-          <div className="text-sm font-semibold">{title}</div>
-          {sub && <div className="mt-0.5 text-xs text-muted">{sub}</div>}
+          <div className="text-sm font-medium">{title}</div>
+          {sub && <div className="mt-0.5 text-xs text-muted">{typeof sub === 'string' ? tidy(sub) : sub}</div>}
         </div>
       </div>
       {right}
@@ -38,7 +40,7 @@ export function Button({ variant = 'secondary', size = 'md', className, children
   const s = size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm'
   return (
     <button
-      className={cx('inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer', v, s, className)}
+      className={cx('inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer', v, s, className)}
       {...rest}
     >
       {children}
@@ -58,7 +60,7 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
 }
 
 export function LiveDot({ tone = 'success' }: { tone?: 'success' | 'warning' | 'muted' }) {
-  const c = tone === 'success' ? 'bg-success pulse-dot' : tone === 'warning' ? 'bg-warning' : 'bg-faint'
+  const c = tone === 'success' ? 'bg-success' : tone === 'warning' ? 'bg-warning' : 'bg-faint'
   return <span className={cx('inline-block h-2 w-2 rounded-full', c)} />
 }
 
@@ -66,12 +68,12 @@ export function Progress({ value, className, tone = 'accent' }: { value: number;
   const t = { accent: 'bg-accent', success: 'bg-success', warning: 'bg-warning', danger: 'bg-danger' }[tone]
   return (
     <div className={cx('h-1.5 w-full overflow-hidden rounded-full bg-surface-3', className)}>
-      <div className={cx('h-full rounded-full transition-all duration-500', t)} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+      <div className={cx('h-full rounded-full', t)} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
     </div>
   )
 }
 
-export function Stat({ label, value, delta, hint, icon, goodWhenDown }: { label: string; value: ReactNode; delta?: string; hint?: string; icon?: ReactNode; goodWhenDown?: boolean }) {
+export function Stat({ label, value, delta, hint, icon, goodWhenDown, vs = 'vs last month' }: { label: string; value: ReactNode; delta?: string; hint?: string; icon?: ReactNode; goodWhenDown?: boolean; vs?: string }) {
   const isDown = !!delta?.startsWith('-')
   const up = goodWhenDown ?? /time|turnaround|revision|response|brief → live|reaction|escalat/i.test(label) ? isDown : !isDown
   return (
@@ -80,22 +82,21 @@ export function Stat({ label, value, delta, hint, icon, goodWhenDown }: { label:
         <span>{label}</span>
         {icon}
       </div>
-      <div className="tnum mt-3 text-2xl font-semibold tracking-tight">{value}</div>
-      <div className="mt-1.5 flex items-center gap-2 text-xs">
-        {delta && <span className={up ? 'text-success' : 'text-danger'}>{delta}</span>}
-        {hint && <span className="text-faint">{hint}</span>}
+      <div className="tnum mt-3 text-2xl font-medium tracking-tight">{value}</div>
+      <div className="mt-1.5 text-xs">
+        {delta && <div className={up ? 'text-success' : 'text-danger'}>{delta} <span className="text-faint">{vs}</span></div>}
+        {hint && <div className="mt-0.5 text-faint">{hint}</div>}
       </div>
     </Card>
   )
 }
 
-export function PageHeader({ title, sub, right, eyebrow }: { title: string; sub?: string; right?: ReactNode; eyebrow?: string }) {
+export function PageHeader({ title, sub, right }: { title: string; sub?: string; right?: ReactNode; eyebrow?: string }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        {eyebrow && <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-faint">{eyebrow}</div>}
-        <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
-        {sub && <p className="mt-1 max-w-2xl text-sm text-muted">{sub}</p>}
+        <h1 className="text-[22px] font-medium tracking-tight">{title}</h1>
+        {sub && <p className="mt-1 max-w-2xl text-sm text-muted">{tidy(sub)}</p>}
       </div>
       {right && <div className="flex items-center gap-2">{right}</div>}
     </div>
@@ -133,7 +134,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
   return (
     <button onClick={() => onChange(!on)} className="inline-flex items-center gap-2 text-sm cursor-pointer">
       <span className={cx('relative h-5 w-9 rounded-full transition', on ? 'bg-accent' : 'bg-surface-3 border border-line')}>
-        <span className={cx('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all', on ? 'left-[18px]' : 'left-0.5')} />
+        <span className={cx('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-[left] duration-150', on ? 'left-[18px]' : 'left-0.5')} />
       </span>
       {label && <span className="text-muted">{label}</span>}
     </button>
@@ -156,7 +157,7 @@ export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
   const hue = [...name].reduce((s, c) => s + c.charCodeAt(0), 0) % 360
   return (
     <div
-      className="flex shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white"
+      className="flex shrink-0 items-center justify-center rounded-full text-[10px] font-medium text-white"
       style={{ width: size, height: size, background: `linear-gradient(135deg, hsl(${hue} 60% 45%), hsl(${(hue + 40) % 360} 60% 35%))` }}
     >
       {initials}
@@ -167,7 +168,7 @@ export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
 export function BrandMark({ brand, size = 32 }: { brand: { initials: string; colors: { bg: string; fg: string; accent: string } }; size?: number }) {
   return (
     <div
-      className="flex shrink-0 items-center justify-center rounded-lg text-[11px] font-bold tracking-wide"
+      className="flex shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold"
       style={{ width: size, height: size, background: brand.colors.bg, color: brand.colors.accent, border: `1px solid ${brand.colors.accent}40` }}
     >
       {brand.initials}
@@ -216,7 +217,7 @@ export function Modal({ open, onClose, title, children, footer, width = 480 }: {
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div className="w-full overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl" style={{ maxWidth: width }} onClick={(e) => e.stopPropagation()}>
-        <div className="border-b border-line px-5 py-4 text-sm font-semibold">{title}</div>
+        <div className="border-b border-line px-5 py-4 text-sm font-medium">{title}</div>
         <div className="max-h-[70vh] overflow-y-auto p-5">{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
       </div>

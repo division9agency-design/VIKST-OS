@@ -13,7 +13,7 @@ type Tab = 'overview' | 'team' | 'connections' | 'competitors' | 'ads'
 export default function ClientDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { myClients, users, competitors, addCompetitor, tasks, setBrandId, can, toast } = useApp()
+  const { myClients, users, competitors, addCompetitor, tasks, setBrandId, can, toast, connFor } = useApp()
   const c = myClients.find((x) => x.id === id)
   const [tab, setTab] = useState<Tab>('overview')
   const [open, setOpen] = useState(false)
@@ -22,6 +22,7 @@ export default function ClientDetail() {
   if (!c) return <div className="py-20 text-center text-sm text-muted">You don't have access to this client. <Link to="/clients" className="text-fg underline">Back to clients</Link></div>
 
   const comps = competitors.filter((x) => x.client === c.id)
+  const metaAcc = connFor(c.id).ads.find((a) => a.status !== 'not_connected')
   const team = users.filter((u) => u.role !== 'owner' && u.clients.includes(c.id))
   const clientAds = ads.filter((a) => a.brand === c.id)
   const clientTasks = tasks.filter((t) => t.client === c.id && t.status !== 'done')
@@ -34,8 +35,9 @@ export default function ClientDetail() {
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <BrandMark brand={c} size={48} />
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">{c.name}</h1>
+          <h1 className="text-[22px] font-medium tracking-tight">{c.name}</h1>
           <div className="text-sm text-muted">{c.category} · {c.city}</div>
+          {metaAcc && <div className="mt-1 font-mono text-[11px] text-faint">{metaAcc.platform} {metaAcc.accountId}</div>}
         </div>
         <Badge className="ml-2" tone={c.status === 'Needs attention' ? 'danger' : c.status === 'Scaling' ? 'success' : 'neutral'}>{c.status}</Badge>
         <div className="ml-auto"><Tabs value={tab} onChange={setTab} tabs={[{ id: 'overview', label: 'Overview' }, { id: 'team', label: 'Team' }, { id: 'connections', label: 'Accounts' }, { id: 'competitors', label: `Competitors (${comps.length})` }, { id: 'ads', label: 'Ads' }]} /></div>
@@ -167,7 +169,7 @@ export default function ClientDetail() {
                     <td className="px-4 py-3 text-muted">{a.platform}</td>
                     <td className="px-4 py-3"><Badge tone={a.status === 'Active' ? 'success' : 'neutral'}>{a.status}</Badge></td>
                     <td className="tnum px-4 py-3">AED {a.spend.toLocaleString()}</td>
-                    <td className={cx('tnum px-4 py-3 font-semibold', a.roas >= 3 ? 'text-success' : a.roas < 2 ? 'text-danger' : '')}>{a.roas}x</td>
+                    <td className={cx('tnum px-4 py-3 font-medium', a.roas >= 3 ? 'text-success' : a.roas < 2 ? 'text-danger' : '')}>{a.roas}x</td>
                     <td className="tnum px-4 py-3">AED {a.cpa}</td>
                     <td className="tnum px-4 py-3">{a.freq}</td>
                     <td className="px-4 py-3"><Sparkline data={a.trend} color={a.roas >= 3 ? 'var(--success)' : 'var(--danger)'} /></td>

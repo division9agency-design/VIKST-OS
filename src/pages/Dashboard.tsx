@@ -26,13 +26,10 @@ function useLiveFeed(filter?: (t: string) => boolean) {
   return feed
 }
 
-function Greeting({ name, sub }: { name: string; sub: string }) {
-  const h = new Date().getHours()
-  const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+function Greeting({ sub }: { name?: string; sub: string }) {
   return (
     <div className="mb-6">
-      <div className="text-xs text-faint">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-      <h1 className="mt-1 text-[22px] font-semibold tracking-tight">{part}, {name.split(' ')[0]}</h1>
+      <h1 className="text-[22px] font-medium tracking-tight">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
       <p className="mt-1 text-sm text-muted">{sub}</p>
     </div>
   )
@@ -58,7 +55,7 @@ function OwnerDashboard() {
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="Agency revenue / mo" value={`AED ${Math.round(revenue / 1000)}k`} delta="+14%" hint="retainers + % of spend" />
-        <Stat label="Gross margin" value="41%" delta="+9 pts" hint="last 90 days" />
+        <Stat label="Gross margin" value="41%" delta="+9 pts" />
         <Stat label="Team capacity used" value="55%" hint="room for ~4 more clients" />
         <Stat label="Avg. client health" value="80" delta="+4" hint="out of 100" />
       </div>
