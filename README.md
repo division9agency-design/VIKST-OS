@@ -4,27 +4,31 @@ Clickable front-end prototype of an AI operating system for VIKST, a UAE perform
 
 **Front-end only.** No backend, no real ads, no real AI calls. All brands (Oud & Amber, Sahra Skin, Dune Active, Qahwa House), people and numbers are fictional demo data. Arabic copy should be checked by a native speaker.
 
-Access code on the start screen: `vikst2027` (a demo gate, not real security). Change it in `src/App.tsx`.
+**Demo sign-in.** Every role has a demo account (listed on the sign-in screen). Password `Vikst2027!`, 2FA code `246810`. Sign-in and permissions run in the browser for this prototype only; the production build needs a real auth backend.
+
+## Roles
+Viktor (Owner / Admin) sees everything: business dashboard, Network, ROI, Team & Access (add employees, roles and permissions, security, audit log). Employees (creative lead, designer, video editor, media buyer, strategist, account manager, community manager) only see the modules and clients their role allows, with their own dashboard and KPIs.
 
 ## Modules
 | Route | Module |
 |---|---|
-| `/` | Command Center (manager dashboard, live agent feed, approvals) |
-| `/agents` | AI Workforce (all agents, SOP → agent) |
-| `/team` | Team & Capacity |
-| `/strategy` | Strategy & Briefs (Competitor Radar, Angle Bank, Brief Builder) |
-| `/creative` | Creative Studio (statics, EN/AR, formats, Brand QA) |
-| `/video` | Video Studio (AI cuts, hooks, subtitles) |
-| `/launch` | Launch Center (setup, naming, pre-flight, launch) |
-| `/optimize` | Media Buying & Optimization Copilot |
-| `/support` | Customer Support (comments + DMs, EN/AR replies) |
-| `/reports` | Client Reports |
-| `/portal` | Client Portal preview |
-| `/capacity` | ROI & Capacity Calculator |
-| `/settings` | Theme switcher + connections |
+| `/` | Dashboard (owner: business overview; employees: my KPIs, tasks, agents) |
+| `/tasks` | Task board (drag and drop, agent-created tasks) |
+| `/clients`, `/clients/:id` | Clients with overview, competitors, ads, team |
+| `/strategy` | Strategy & Briefs |
+| `/creative` | Creative Engine (sends approved batches to Launch Center) |
+| `/video` | Video Studio |
+| `/launch` | Launch Center (incoming batches, setup, pre-flight, launch) |
+| `/optimize` | Media Buying copilot |
+| `/support` | Customer Support |
+| `/reports`, `/portal` | Client Reports, Client Portal preview |
+| `/agents` | AI Agents by layer (hover a layer to highlight its agents) |
+| `/network` | Network graph of clients, people, agents, layers, competitors |
+| `/capacity` | ROI & Capacity calculator |
+| `/access` | Team & Access (owner only) |
 
 ## Re-theming
-All colours, radius and fonts are CSS variables in `src/index.css` (`[data-theme="..."]` blocks). Add or change a block to restyle the whole app. Mock data lives in `src/data/mock.ts`.
+All colours, radius and fonts are CSS variables in `src/index.css` (`[data-theme="dark"]` and `[data-theme="light"]`). Add or change a block to restyle the whole app. Mock data lives in `src/data/mock.ts`.
 
 ## Run locally
 ```

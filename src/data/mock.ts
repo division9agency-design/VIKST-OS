@@ -122,23 +122,41 @@ export type Agent = {
   runsToday: number
   hoursSavedMonth: number
   replaces: string
+  layers: LayerId[]
+  supervisor: RoleId
+  trigger: string
+  tools: string[]
 }
 
+export type LayerId = 'strategy' | 'photo' | 'video' | 'launch' | 'media' | 'support' | 'reporting' | 'ops'
+
+export const layers: { id: LayerId; label: string; desc: string }[] = [
+  { id: 'strategy', label: 'Strategy', desc: 'Research, angles and briefs' },
+  { id: 'photo', label: 'Photo', desc: 'Static ads via Creative Engine' },
+  { id: 'video', label: 'Video', desc: 'Editing, hooks and subtitles' },
+  { id: 'launch', label: 'Launch', desc: 'Campaign build and go-live' },
+  { id: 'media', label: 'Media buying', desc: 'Optimisation and budgets' },
+  { id: 'support', label: 'Support', desc: 'Comments, DMs and customers' },
+  { id: 'reporting', label: 'Reporting', desc: 'Client reports and insights' },
+  { id: 'ops', label: 'Operations', desc: 'Tasks, QA and account health' },
+]
+
 export const agents: Agent[] = [
-  { id: 'a1', name: 'Static Agent', role: 'Designs static ads from brand kits', module: 'Creative Studio', status: 'running', runsToday: 214, hoursSavedMonth: 96, replaces: 'Graphic design' },
-  { id: 'a2', name: 'Resize Agent', role: 'Adapts every creative to 1:1, 4:5, 9:16', module: 'Creative Studio', status: 'running', runsToday: 642, hoursSavedMonth: 31, replaces: 'Graphic design' },
-  { id: 'a3', name: 'Brand QA Agent', role: 'Checks logo, colours, claims and copy length', module: 'Creative Studio', status: 'running', runsToday: 856, hoursSavedMonth: 18, replaces: 'Review' },
-  { id: 'a4', name: 'Video Cut Agent', role: 'Finds best moments in raw UGC and cuts hooks', module: 'Video Studio', status: 'running', runsToday: 38, hoursSavedMonth: 64, replaces: 'Video editing' },
-  { id: 'a5', name: 'Subtitle Agent', role: 'Burns in EN + AR subtitles', module: 'Video Studio', status: 'idle', runsToday: 41, hoursSavedMonth: 22, replaces: 'Video editing' },
-  { id: 'a6', name: 'Competitor Radar', role: 'Scans ad libraries for new competitor angles', module: 'Strategy', status: 'running', runsToday: 12, hoursSavedMonth: 14, replaces: 'Creative strategy' },
-  { id: 'a7', name: 'Brief Writer', role: 'Turns angles into full creative briefs', module: 'Strategy', status: 'waiting', runsToday: 9, hoursSavedMonth: 19, replaces: 'Creative strategy' },
-  { id: 'a8', name: 'Launch Agent', role: 'Builds campaigns, naming, UTMs, pre-flight', module: 'Launch Center', status: 'idle', runsToday: 6, hoursSavedMonth: 21, replaces: 'Media buying' },
-  { id: 'a9', name: 'Optimization Copilot', role: 'Watches every ad 24/7 and proposes actions', module: 'Optimization', status: 'running', runsToday: 288, hoursSavedMonth: 38, replaces: 'Media buying' },
-  { id: 'a10', name: 'Budget Pacer', role: 'Keeps daily spend on target per client', module: 'Optimization', status: 'running', runsToday: 96, hoursSavedMonth: 9, replaces: 'Media buying' },
-  { id: 'a11', name: 'Comment Agent', role: 'Replies to ad comments and DMs in EN + AR', module: 'Support', status: 'running', runsToday: 173, hoursSavedMonth: 27, replaces: 'Community management' },
-  { id: 'a12', name: 'Report Agent', role: 'Writes weekly client reports', module: 'Reports', status: 'idle', runsToday: 4, hoursSavedMonth: 16, replaces: 'Account management' },
-  { id: 'a13', name: 'Account Pulse', role: 'Flags at-risk clients before they churn', module: 'Command Center', status: 'running', runsToday: 24, hoursSavedMonth: 6, replaces: 'Account management' },
-  { id: 'a14', name: 'Insight Agent', role: 'Feeds winning patterns back into briefs', module: 'Strategy', status: 'running', runsToday: 17, hoursSavedMonth: 11, replaces: 'Creative strategy' },
+  { id: 'a6', name: 'Competitor Radar', role: 'Scans ad libraries daily for new competitor ads and angles', module: 'Strategy', status: 'running', runsToday: 12, hoursSavedMonth: 14, replaces: 'Creative strategy', layers: ['strategy'], supervisor: 'strategist', trigger: 'Every 6 hours', tools: ['Meta Ad Library', 'TikTok Creative Center'] },
+  { id: 'a7', name: 'Brief Writer', role: 'Turns a chosen angle into a full creative brief and shotlist', module: 'Strategy', status: 'waiting', runsToday: 9, hoursSavedMonth: 19, replaces: 'Creative strategy', layers: ['strategy', 'photo', 'video'], supervisor: 'strategist', trigger: 'When an angle is approved', tools: ['Brand kits', 'Winning ads data'] },
+  { id: 'a14', name: 'Insight Agent', role: 'Feeds winning patterns from live ads back into new briefs', module: 'Strategy', status: 'running', runsToday: 17, hoursSavedMonth: 11, replaces: 'Creative strategy', layers: ['strategy', 'media', 'reporting'], supervisor: 'strategist', trigger: 'Daily 07:00', tools: ['Meta Ads', 'TikTok Ads'] },
+  { id: 'a1', name: 'Static Agent', role: 'Renders static ads from brand kit, packshots and approved copy', module: 'Creative Engine', status: 'running', runsToday: 214, hoursSavedMonth: 96, replaces: 'Graphic design', layers: ['photo'], supervisor: 'creative_lead', trigger: 'When a brief or request is approved', tools: ['Creative Engine', 'Shopify', 'Google Drive'] },
+  { id: 'a2', name: 'Resize Agent', role: 'Adapts every creative to 1:1, 4:5 and 9:16 safely', module: 'Creative Engine', status: 'running', runsToday: 642, hoursSavedMonth: 31, replaces: 'Graphic design', layers: ['photo', 'video'], supervisor: 'creative_lead', trigger: 'After every render', tools: ['Creative Engine'] },
+  { id: 'a3', name: 'Brand QA Agent', role: 'Checks logo size, colours, claims and copy length on every asset', module: 'Creative Engine', status: 'running', runsToday: 856, hoursSavedMonth: 18, replaces: 'Review', layers: ['photo', 'video', 'ops'], supervisor: 'creative_lead', trigger: 'After every render', tools: ['Brand kits'] },
+  { id: 'a4', name: 'Video Cut Agent', role: 'Finds the strongest moments in raw footage and cuts hook variants', module: 'Video Studio', status: 'running', runsToday: 38, hoursSavedMonth: 64, replaces: 'Video editing', layers: ['video'], supervisor: 'video_editor', trigger: 'When footage lands in Drive', tools: ['Google Drive', 'Transcription'] },
+  { id: 'a5', name: 'Subtitle Agent', role: 'Adds English and Arabic subtitles in brand style', module: 'Video Studio', status: 'idle', runsToday: 41, hoursSavedMonth: 22, replaces: 'Video editing', layers: ['video'], supervisor: 'video_editor', trigger: 'After every cut', tools: ['Transcription', 'Translation'] },
+  { id: 'a8', name: 'Launch Agent', role: 'Builds campaigns with naming, audiences, UTMs and runs pre-flight', module: 'Launch Center', status: 'idle', runsToday: 6, hoursSavedMonth: 21, replaces: 'Media buying', layers: ['launch', 'photo', 'video'], supervisor: 'media_buyer', trigger: 'When a batch is approved', tools: ['Meta Ads', 'TikTok Ads', 'Snapchat Ads'] },
+  { id: 'a9', name: 'Optimization Copilot', role: 'Watches every ad 24/7 and proposes pause, scale and refresh actions', module: 'Media Buying', status: 'running', runsToday: 288, hoursSavedMonth: 38, replaces: 'Media buying', layers: ['media'], supervisor: 'media_buyer', trigger: 'Every 30 minutes', tools: ['Meta Ads', 'TikTok Ads', 'Slack'] },
+  { id: 'a10', name: 'Budget Pacer', role: 'Keeps daily spend on plan per client and channel', module: 'Media Buying', status: 'running', runsToday: 96, hoursSavedMonth: 9, replaces: 'Media buying', layers: ['media', 'launch'], supervisor: 'media_buyer', trigger: 'Hourly', tools: ['Meta Ads', 'TikTok Ads'] },
+  { id: 'a11', name: 'Comment Agent', role: 'Answers ad comments and DMs in English and Arabic, escalates complaints', module: 'Customer Support', status: 'running', runsToday: 173, hoursSavedMonth: 27, replaces: 'Community management', layers: ['support'], supervisor: 'community', trigger: 'On every new comment or DM', tools: ['Instagram', 'Facebook', 'TikTok', 'WhatsApp'] },
+  { id: 'a12', name: 'Report Agent', role: 'Writes the weekly client report with results and next steps', module: 'Client Reports', status: 'idle', runsToday: 4, hoursSavedMonth: 16, replaces: 'Account management', layers: ['reporting'], supervisor: 'account_manager', trigger: 'Mondays 08:00', tools: ['Meta Ads', 'Shopify', 'Google Docs'] },
+  { id: 'a13', name: 'Account Pulse', role: 'Flags at-risk clients early from performance and communication', module: 'Operations', status: 'running', runsToday: 24, hoursSavedMonth: 6, replaces: 'Account management', layers: ['ops', 'reporting'], supervisor: 'owner', trigger: 'Daily 09:00', tools: ['All data sources'] },
+  { id: 'a15', name: 'Task Router', role: 'Creates and assigns tasks from agent output to the right person', module: 'Operations', status: 'running', runsToday: 61, hoursSavedMonth: 12, replaces: 'Project management', layers: ['ops'], supervisor: 'owner', trigger: 'On every agent result', tools: ['VIKST OS tasks', 'Slack'] },
 ]
 
 export const totalHoursSaved = agents.reduce((s, a) => s + a.hoursSavedMonth, 0)
@@ -237,7 +255,7 @@ export const recommendations: Recommendation[] = [
   { id: 'r1', severity: 'high', brand: 'sahra-skin', adId: 'ad4', title: 'Creative fatigue on SS_UGC_Routine_Hook1', why: 'Frequency 4.1 and CTR down 38% in 5 days. CPA is 3.1x the account average.', action: 'Pause ad and replace with 2 new hook variants from Video Studio', impact: 'Est. AED 2,900 saved / week' },
   { id: 'r2', severity: 'high', brand: 'dune-active', adId: 'ad5', title: 'DA_UGC_Hook3 is burning budget', why: 'ROAS fell from 2.4 to 1.2 over 7 days while spend kept rising.', action: 'Pause ad, move AED 1,500/day to DA_Static_Runner2', impact: 'Est. +0.6 ROAS on account' },
   { id: 'r3', severity: 'opportunity', brand: 'sahra-skin', adId: 'ad3', title: 'Scale the "Heat 20% off" winner', why: 'ROAS 5.3 and rising for 6 days, frequency still low (1.6).', action: 'Raise ad set budget by 20% (AED 1,800 → 2,160 / day)', impact: 'Est. +AED 11,000 revenue / week' },
-  { id: 'r4', severity: 'medium', brand: 'oud-amber', adId: 'ad2', title: 'Arabic version missing for top TikTok ad', why: '41% of Oud & Amber buyers browse in Arabic. Winner only runs in English.', action: 'Generate AR version in Creative Studio and launch as new ad', impact: 'Est. +8–12% conversions' },
+  { id: 'r4', severity: 'medium', brand: 'oud-amber', adId: 'ad2', title: 'Arabic version missing for top TikTok ad', why: '41% of Oud & Amber buyers browse in Arabic. Winner only runs in English.', action: 'Generate AR version in Creative Engine and launch as new ad', impact: 'Est. +8–12% conversions' },
   { id: 'r5', severity: 'opportunity', brand: 'qahwa-house', adId: 'ad7', title: 'Duplicate winner to Snapchat', why: 'Same audience profile performs well on Snapchat for similar brands.', action: 'Clone QH_Static_FirstBag to Snapchat with 9:16 resize', impact: 'New channel test, AED 300 / day' },
 ]
 
@@ -284,3 +302,168 @@ export const tickets = [
 
 export const fmtAED = (n: number) => 'AED ' + n.toLocaleString('en-US')
 export const fmtK = (n: number) => (n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 'k' : String(n))
+
+// ---------- People, roles and permissions ----------
+
+export type RoleId = 'owner' | 'creative_lead' | 'designer' | 'video_editor' | 'media_buyer' | 'strategist' | 'account_manager' | 'community'
+
+export const roles: { id: RoleId; label: string; team: 'Leadership' | 'Creative' | 'Marketing' }[] = [
+  { id: 'owner', label: 'Owner / Admin', team: 'Leadership' },
+  { id: 'creative_lead', label: 'Creative lead', team: 'Creative' },
+  { id: 'designer', label: 'Graphic designer', team: 'Creative' },
+  { id: 'video_editor', label: 'Video editor', team: 'Creative' },
+  { id: 'media_buyer', label: 'Media buyer', team: 'Marketing' },
+  { id: 'strategist', label: 'Creative strategist', team: 'Marketing' },
+  { id: 'account_manager', label: 'Account manager', team: 'Marketing' },
+  { id: 'community', label: 'Community manager', team: 'Marketing' },
+]
+export const roleLabel = (r: RoleId) => roles.find((x) => x.id === r)?.label ?? r
+
+export type ModuleId = 'home' | 'tasks' | 'clients' | 'network' | 'agents' | 'strategy' | 'creative' | 'video' | 'launch' | 'optimize' | 'support' | 'reports' | 'portal' | 'capacity' | 'access'
+
+export const defaultPermissions: Record<RoleId, ModuleId[]> = {
+  owner: ['home', 'tasks', 'clients', 'network', 'agents', 'strategy', 'creative', 'video', 'launch', 'optimize', 'support', 'reports', 'portal', 'capacity', 'access'],
+  creative_lead: ['home', 'tasks', 'clients', 'agents', 'strategy', 'creative', 'video', 'launch'],
+  designer: ['home', 'tasks', 'clients', 'creative'],
+  video_editor: ['home', 'tasks', 'clients', 'video'],
+  media_buyer: ['home', 'tasks', 'clients', 'launch', 'optimize', 'reports'],
+  strategist: ['home', 'tasks', 'clients', 'strategy', 'creative', 'video'],
+  account_manager: ['home', 'tasks', 'clients', 'reports', 'portal', 'support'],
+  community: ['home', 'tasks', 'support'],
+}
+
+export type User = {
+  id: string
+  name: string
+  email: string
+  role: RoleId
+  clients: string[]
+  status: 'active' | 'invited' | 'disabled'
+  twoFA: boolean
+  lastLogin: string
+}
+
+const ALL = ['oud-amber', 'sahra-skin', 'dune-active', 'qahwa-house']
+export const seedUsers: User[] = [
+  { id: 'u0', name: 'Viktor Moller', email: 'viktor@vikst.ae', role: 'owner', clients: ALL, status: 'active', twoFA: true, lastLogin: 'Today 09:12' },
+  { id: 'u1', name: 'Sara Khan', email: 'sara@vikst.ae', role: 'creative_lead', clients: ALL, status: 'active', twoFA: true, lastLogin: 'Today 08:41' },
+  { id: 'u2', name: 'Yusuf Ali', email: 'yusuf@vikst.ae', role: 'designer', clients: ['oud-amber', 'qahwa-house'], status: 'active', twoFA: true, lastLogin: 'Today 08:55' },
+  { id: 'u3', name: 'Mia Ross', email: 'mia@vikst.ae', role: 'designer', clients: ['sahra-skin', 'dune-active'], status: 'active', twoFA: true, lastLogin: 'Yesterday 17:20' },
+  { id: 'u4', name: 'Karim Daoud', email: 'karim@vikst.ae', role: 'video_editor', clients: ALL, status: 'active', twoFA: true, lastLogin: 'Today 09:30' },
+  { id: 'u5', name: 'Noor Saleh', email: 'noor@vikst.ae', role: 'video_editor', clients: ['oud-amber', 'dune-active'], status: 'active', twoFA: false, lastLogin: 'Today 10:02' },
+  { id: 'u6', name: 'Omar Haddad', email: 'omar@vikst.ae', role: 'media_buyer', clients: ['sahra-skin', 'qahwa-house'], status: 'active', twoFA: true, lastLogin: 'Today 07:58' },
+  { id: 'u7', name: 'Lina Mansour', email: 'lina@vikst.ae', role: 'media_buyer', clients: ['oud-amber', 'dune-active'], status: 'active', twoFA: true, lastLogin: 'Today 08:12' },
+  { id: 'u8', name: 'Aisha Tariq', email: 'aisha@vikst.ae', role: 'strategist', clients: ALL, status: 'active', twoFA: true, lastLogin: 'Today 09:05' },
+  { id: 'u9', name: 'Hamza Bakr', email: 'hamza@vikst.ae', role: 'account_manager', clients: ['oud-amber', 'sahra-skin'], status: 'active', twoFA: true, lastLogin: 'Today 08:30' },
+  { id: 'u10', name: 'Elena Vos', email: 'elena@vikst.ae', role: 'account_manager', clients: ['dune-active', 'qahwa-house'], status: 'active', twoFA: true, lastLogin: 'Yesterday 18:44' },
+  { id: 'u11', name: 'Rami Fares', email: 'rami@vikst.ae', role: 'community', clients: ALL, status: 'active', twoFA: true, lastLogin: 'Today 09:47' },
+  { id: 'u12', name: 'Dina Laham', email: 'dina@vikst.ae', role: 'media_buyer', clients: ['qahwa-house'], status: 'invited', twoFA: false, lastLogin: 'Never' },
+]
+
+// Role dashboards: the numbers each person is measured on
+export const roleKpis: Record<RoleId, { label: string; value: string; delta?: string; hint?: string }[]> = {
+  owner: [],
+  creative_lead: [
+    { label: 'Team output this week', value: '512', delta: '+34%', hint: 'statics + videos' },
+    { label: 'Delivered on time', value: '96%', delta: '+8%' },
+    { label: 'QA pass rate', value: '93%', delta: '+5%' },
+    { label: 'Briefs in production', value: '7' },
+  ],
+  designer: [
+    { label: 'Creatives delivered this week', value: '186', delta: '+41%' },
+    { label: 'QA pass rate', value: '94%', delta: '+3%' },
+    { label: 'Avg. turnaround', value: '3.2 h', delta: '-62%', hint: 'brief to approved' },
+    { label: 'Revisions requested', value: '6', delta: '-4' },
+  ],
+  video_editor: [
+    { label: 'Videos delivered this week', value: '42', delta: '+55%' },
+    { label: 'Hook variants', value: '126', delta: '+80%' },
+    { label: 'Avg. edit time', value: '18 min', delta: '-71%' },
+    { label: 'Approval rate', value: '88%', delta: '+6%' },
+  ],
+  media_buyer: [
+    { label: 'Blended ROAS, my accounts', value: '3.4x', delta: '+0.3' },
+    { label: 'Spend pacing', value: '98%', hint: 'of plan this month' },
+    { label: 'Open recommendations', value: '5' },
+    { label: 'Ads launched this week', value: '64', delta: '+22' },
+  ],
+  strategist: [
+    { label: 'Briefs written', value: '9', delta: '+4' },
+    { label: 'Angles in test', value: '14' },
+    { label: 'Angle win rate', value: '31%', delta: '+6%' },
+    { label: 'New competitor ads', value: '23', hint: 'last 7 days' },
+  ],
+  account_manager: [
+    { label: 'Avg. client health', value: '82', delta: '+5', hint: 'out of 100' },
+    { label: 'Reports due', value: '2', hint: 'this week' },
+    { label: 'Open client requests', value: '3' },
+    { label: 'Client approvals waiting', value: '6' },
+  ],
+  community: [
+    { label: 'Open conversations', value: '12' },
+    { label: 'Avg. response time', value: '2 min', delta: '-96%' },
+    { label: 'Auto-resolved by agent', value: '78%', delta: '+9%' },
+    { label: 'Escalations', value: '1' },
+  ],
+}
+
+// ---------- Tasks ----------
+export type TaskStatus = 'todo' | 'doing' | 'review' | 'done'
+export type Task = {
+  id: string
+  title: string
+  client: string
+  assignee: string // user id
+  module: ModuleId
+  status: TaskStatus
+  due: string
+  source: 'Agent' | 'Manual' | 'Client'
+  agent?: string
+}
+
+export const seedTasks: Task[] = [
+  { id: 'k1', title: 'Review 24 statics, Royal Oud launch', client: 'oud-amber', assignee: 'u2', module: 'creative', status: 'review', due: 'Today', source: 'Agent', agent: 'a1' },
+  { id: 'k2', title: 'Fix 2 statics flagged by Brand QA (logo size)', client: 'sahra-skin', assignee: 'u3', module: 'creative', status: 'todo', due: 'Today', source: 'Agent', agent: 'a3' },
+  { id: 'k3', title: 'Pick best 3 of 6 hook variants, Dune Runner UGC', client: 'dune-active', assignee: 'u4', module: 'video', status: 'doing', due: 'Today', source: 'Agent', agent: 'a4' },
+  { id: 'k4', title: 'Approve pause + budget shift, DA_UGC_Hook3', client: 'dune-active', assignee: 'u7', module: 'optimize', status: 'todo', due: 'Today', source: 'Agent', agent: 'a9' },
+  { id: 'k5', title: 'Scale Sahra Skin winner +20%', client: 'sahra-skin', assignee: 'u6', module: 'optimize', status: 'todo', due: 'Today', source: 'Agent', agent: 'a9' },
+  { id: 'k6', title: 'Write brief: "Summer heat proof"', client: 'sahra-skin', assignee: 'u8', module: 'strategy', status: 'doing', due: 'Tomorrow', source: 'Manual' },
+  { id: 'k7', title: 'Send weekly report to Qahwa House', client: 'qahwa-house', assignee: 'u10', module: 'reports', status: 'review', due: 'Mon', source: 'Agent', agent: 'a12' },
+  { id: 'k8', title: 'Handle escalated delivery complaint (Mark)', client: 'dune-active', assignee: 'u11', module: 'support', status: 'todo', due: 'Today', source: 'Agent', agent: 'a11' },
+  { id: 'k9', title: 'Client asked for Eid gift set campaign', client: 'oud-amber', assignee: 'u9', module: 'portal', status: 'todo', due: 'Fri', source: 'Client' },
+  { id: 'k10', title: 'Launch Qahwa House January subscription campaign', client: 'qahwa-house', assignee: 'u6', module: 'launch', status: 'todo', due: 'Wed', source: 'Manual' },
+  { id: 'k11', title: 'Arabic subtitle check, 6 videos', client: 'oud-amber', assignee: 'u5', module: 'video', status: 'todo', due: 'Tomorrow', source: 'Agent', agent: 'a5' },
+  { id: 'k12', title: 'Competitor B started gifting angle, review', client: 'oud-amber', assignee: 'u8', module: 'strategy', status: 'todo', due: 'Thu', source: 'Agent', agent: 'a6' },
+  { id: 'k13', title: 'Q1 creative plan for all clients', client: 'oud-amber', assignee: 'u1', module: 'creative', status: 'doing', due: '20 Dec', source: 'Manual' },
+  { id: 'k14', title: 'Onboard Dina (media buyer)', client: 'qahwa-house', assignee: 'u0', module: 'access', status: 'todo', due: 'Mon', source: 'Manual' },
+  { id: 'k16', title: 'New packshots Qahwa House: update brand kit in engine', client: 'qahwa-house', assignee: 'u2', module: 'creative', status: 'todo', due: 'Tomorrow', source: 'Client' },
+  { id: 'k17', title: 'Arabic layout check, Oud & Amber Eid set', client: 'oud-amber', assignee: 'u2', module: 'creative', status: 'doing', due: 'Today', source: 'Agent', agent: 'a3' },
+  { id: 'k18', title: 'Refresh fatigued Sahra Skin UGC: 2 new hooks', client: 'sahra-skin', assignee: 'u4', module: 'video', status: 'todo', due: 'Tomorrow', source: 'Agent', agent: 'a9' },
+  { id: 'k15', title: '48 statics delivered to Drive', client: 'qahwa-house', assignee: 'u2', module: 'creative', status: 'done', due: 'Yesterday', source: 'Agent', agent: 'a1' },
+]
+
+// ---------- Competitors per client ----------
+export type Competitor = {
+  id: string
+  client: string
+  name: string
+  activeAds: number
+  newAds7d: number
+  topAngle: string
+  formats: string
+  sov: number // share of voice %
+  trend: number[] // active ads over 8 weeks
+  latest: { hook: string; format: string; days: number; angle: string }[]
+}
+
+export const seedCompetitors: Competitor[] = [
+  { id: 'cp1', client: 'oud-amber', name: 'Maison Sable', activeAds: 84, newAds7d: 12, topAngle: 'Longevity proof', formats: '60% UGC video', sov: 31, trend: [52, 58, 61, 66, 70, 74, 79, 84], latest: [{ hook: '"I sprayed this at 8am. It is now 11pm."', format: 'UGC 9:16', days: 41, angle: 'Longevity proof' }, { hook: '"Smells like a 1,500 AED bottle"', format: 'Static 4:5', days: 9, angle: 'Price comparison' }] },
+  { id: 'cp2', client: 'oud-amber', name: 'Atar Atelier', activeAds: 37, newAds7d: 6, topAngle: 'Gifting', formats: '70% static', sov: 18, trend: [20, 22, 25, 24, 28, 31, 33, 37], latest: [{ hook: '"The gift she will actually wear"', format: 'Static 4:5', days: 18, angle: 'Gifting' }] },
+  { id: 'cp3', client: 'oud-amber', name: 'Nuit d\'Orient', activeAds: 22, newAds7d: 1, topAngle: 'Heritage', formats: 'Mixed', sov: 11, trend: [30, 28, 27, 26, 25, 24, 22, 22], latest: [{ hook: '"Three generations of oud"', format: 'Video 4:5', days: 66, angle: 'Heritage' }] },
+  { id: 'cp4', client: 'sahra-skin', name: 'Glow Arabia', activeAds: 61, newAds7d: 9, topAngle: 'Climate problem', formats: '65% UGC video', sov: 27, trend: [40, 44, 47, 50, 53, 55, 58, 61], latest: [{ hook: '"Your SPF is melting off in this heat"', format: 'UGC 9:16', days: 63, angle: 'Climate problem' }, { hook: '"3 steps, 2 minutes, all day glow"', format: 'Carousel', days: 12, angle: 'Routine demo' }] },
+  { id: 'cp5', client: 'sahra-skin', name: 'Derma Dunes', activeAds: 29, newAds7d: 4, topAngle: 'Dermatologist', formats: '50% static', sov: 14, trend: [18, 19, 21, 22, 24, 25, 27, 29], latest: [{ hook: '"Recommended by Dubai dermatologists"', format: 'Static 1:1', days: 21, angle: 'Authority' }] },
+  { id: 'cp6', client: 'dune-active', name: 'Sandstorm Athletics', activeAds: 73, newAds7d: 15, topAngle: 'Founder story', formats: '55% video', sov: 34, trend: [44, 49, 53, 58, 62, 66, 70, 73], latest: [{ hook: '"We tested this in the desert first"', format: 'Video 4:5', days: 27, angle: 'Founder story' }, { hook: '"Run club approved"', format: 'UGC 9:16', days: 6, angle: 'Community' }] },
+  { id: 'cp7', client: 'dune-active', name: 'Pace Gulf', activeAds: 33, newAds7d: 3, topAngle: 'Discount', formats: '80% static', sov: 15, trend: [38, 36, 35, 34, 34, 33, 33, 33], latest: [{ hook: '"40% off all running shoes"', format: 'Static 1:1', days: 14, angle: 'Discount' }] },
+  { id: 'cp8', client: 'qahwa-house', name: 'Bean Souk', activeAds: 26, newAds7d: 5, topAngle: 'Price anchor', formats: '60% static', sov: 22, trend: [14, 16, 17, 19, 21, 22, 24, 26], latest: [{ hook: '"Less than AED 5 per cup"', format: 'Static 1:1', days: 52, angle: 'Price anchor' }] },
+  { id: 'cp9', client: 'qahwa-house', name: 'Roast Republic', activeAds: 18, newAds7d: 2, topAngle: 'Morning ritual', formats: '70% UGC', sov: 13, trend: [12, 13, 13, 15, 16, 16, 17, 18], latest: [{ hook: '"My 6am ritual before the school run"', format: 'UGC 9:16', days: 19, angle: 'Lifestyle' }] },
+]

@@ -24,7 +24,9 @@ const audiences = [
 ]
 
 export default function Launch() {
-  const { brandId, toast, addHours } = useApp()
+  const { brandId, toast, addHours, batches, updateBatch, myClients, setBrandId } = useApp()
+  const [batchId, setBatchId] = useState<string | null>(null)
+  const ready = batches.filter((b) => b.status === 'ready' && myClients.some((c) => c.id === b.client))
   const brand = brandById(brandId)
   const [step, setStep] = useState(0)
   const [platforms, setPlatforms] = useState(['Meta', 'TikTok'])
@@ -51,7 +53,7 @@ export default function Launch() {
   return (
     <div>
       <PageHeader
-        eyebrow="Ad launching, automated"
+        eyebrow="Ad launching"
         title="Launch Center"
         sub="Approved creatives go straight into a campaign that follows your naming, audience and budget rules. A pre-flight check catches mistakes before money is spent."
         right={<TimeSaved manual="2.5 h" ai="3 min" />}
@@ -67,8 +69,27 @@ export default function Launch() {
       </div>
 
       {step === 0 && (
+        <Card className="mb-4">
+          <CardHeader title={`Incoming batches (${ready.length})`} sub="Approved in Creative Engine or Video Studio, waiting to be launched" />
+          {ready.length === 0 ? <div className="px-5 py-6 text-[13px] text-muted">No new batches. Approve creatives in the Creative Engine and they land here automatically.</div> : (
+            <div className="divide-y divide-line">
+              {ready.map((b) => {
+                const c = myClients.find((x) => x.id === b.client)
+                return (
+                  <div key={b.id} className={cx('flex items-center gap-3 px-5 py-3 text-[13px]', batchId === b.id && 'bg-surface-2')}>
+                    <Rocket size={14} className="text-faint" />
+                    <div className="flex-1"><b className="font-medium">{b.count} {b.kind.toLowerCase()}</b> for {c?.name}<div className="text-[11px] text-faint">{b.from} · {b.formats.join(', ')} · {b.langs.join(' + ')} · by {b.createdBy}</div></div>
+                    <Button size="sm" variant={batchId === b.id ? 'primary' : 'secondary'} onClick={() => { setBatchId(b.id); setBrandId(b.client); setStep(1) }}>Use this batch</Button>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </Card>
+      )}
+      {step === 0 && (
         <Card>
-          <CardHeader title="Approved creatives" sub={`${selected.length} selected from Creative Studio and Video Studio`} right={<Button variant="primary" onClick={() => setStep(1)}>Continue</Button>} />
+          <CardHeader title="Approved creatives" sub={`${selected.length} selected from Creative Engine and Video Studio`} right={<Button variant="primary" onClick={() => setStep(1)}>Continue</Button>} />
           <div className="grid grid-cols-3 gap-4 p-5 md:grid-cols-4 xl:grid-cols-8">
             {Array.from({ length: 8 }).map((_, i) => (
               <button key={i} onClick={() => setSelected((s) => (s.includes(i) ? s.filter((x) => x !== i) : [...s, i]))} className={cx('relative rounded-lg p-0.5 transition cursor-pointer', selected.includes(i) ? 'ring-2 ring-accent' : 'opacity-50')}>
@@ -141,10 +162,10 @@ export default function Launch() {
         <Card className="mx-auto max-w-2xl p-10 text-center">
           {!launched ? (
             <>
-              <div className="ai-gradient mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"><Rocket className="text-white" /></div>
+              <div className="bg-primary mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"><Rocket className="text-primary-fg" /></div>
               <div className="mt-5 text-lg font-semibold">Launch {selected.length} ads on {platforms.join(' + ')}?</div>
               <div className="mt-1 text-sm text-muted">AED {budget.toLocaleString()} / day · The Optimization Copilot starts watching immediately.</div>
-              <Button variant="ai" className="mt-6" onClick={() => { setLaunched(true); addHours(2.5); toast('Campaign live (demo, no real ads launched)') }}><Rocket size={15} /> Launch campaign</Button>
+              <Button variant="ai" className="mt-6" onClick={() => { setLaunched(true); addHours(2.5); if (batchId) updateBatch(batchId, { status: 'launched' }); toast('Campaign live (demo, no real ads launched)') }}><Rocket size={15} /> Launch campaign</Button>
             </>
           ) : (
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>

@@ -1,5 +1,5 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Download, FileBarChart, Send, Sparkles } from 'lucide-react'
+import { Download, FileBarChart, Send, Cpu } from 'lucide-react'
 import { brandById, brands } from '../data/mock'
 import { useApp } from '../components/AppState'
 import { Badge, BrandMark, Button, Card, PageHeader, TimeSaved, cx, useTypewriter } from '../components/ui'
@@ -18,7 +18,7 @@ export default function Reports() {
   return (
     <div>
       <PageHeader
-        eyebrow="Client reporting, written by AI"
+        eyebrow="Client reporting"
         title="Client Reports"
         sub="Every Monday the Report Agent writes a clear report per client: results, what worked and what we do next. Account managers review and send."
         right={<TimeSaved manual="2 h / client / week" ai="5 min" />}
@@ -55,7 +55,7 @@ export default function Reports() {
         </div>
         <div className="grid gap-6 p-6 xl:grid-cols-[1.4fr_1fr]">
           <div>
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><Sparkles size={14} className="text-accent" /> Summary</div>
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><Cpu size={14} className="text-accent" /> Summary</div>
             <p className="text-[14px] leading-relaxed text-muted">{typed}</p>
             <div className="mt-6 h-56">
               <ResponsiveContainer width="100%" height="100%">

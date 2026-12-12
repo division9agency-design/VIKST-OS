@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDays, Check, Eye, FolderOpen, MessageSquare, Send, Sparkles } from 'lucide-react'
+import { CalendarDays, Check, Eye, FolderOpen, MessageSquare, Send, Cpu } from 'lucide-react'
 import { brandById } from '../data/mock'
 import { useApp } from '../components/AppState'
 import { Badge, BrandMark, Button, Card, CardHeader, cx } from '../components/ui'
@@ -58,7 +58,7 @@ export default function Portal() {
 
         <div className="space-y-4">
           <Card>
-            <CardHeader title="Request something" sub="Our AI turns it into a brief for the team" icon={<Sparkles size={16} />} />
+            <CardHeader title="Request something" sub="Our AI turns it into a brief for the team" icon={<Cpu size={16} />} />
             <div className="p-4">
               <textarea value={req} onChange={(e) => setReq(e.target.value)} placeholder="e.g. We launch a new Eid gift set on 1 March, can we prepare a campaign?" className="h-24 w-full resize-none rounded-lg border border-line bg-surface-2 p-3 text-sm outline-none placeholder:text-faint focus:border-accent" />
               <Button variant="primary" className="mt-2 w-full" onClick={() => { setReq(''); toast('Request received. Brief drafted for the VIKST team.') }}><Send size={14} /> Send request</Button>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, Bell, Check, Gauge, Plus, Sparkles, TrendingUp, X, Zap } from 'lucide-react'
+import { AlertTriangle, Bell, Check, Gauge, Plus, Cpu, TrendingUp, X, Zap } from 'lucide-react'
 import { ads, brandById, recommendations } from '../data/mock'
 import { useApp } from '../components/AppState'
 import { Badge, BrandMark, Button, Card, CardHeader, PageHeader, Sparkline, Stat, Tabs, TimeSaved, Toggle, cx } from '../components/ui'
@@ -8,7 +8,7 @@ import { Badge, BrandMark, Button, Card, CardHeader, PageHeader, Sparkline, Stat
 const rulesInit = [
   { id: 1, text: 'If CPA > 2x target after AED 500 spend → pause ad', on: true },
   { id: 2, text: 'If ROAS > 4 for 3 days and frequency < 2.5 → raise budget 20%', on: true },
-  { id: 3, text: 'If frequency > 3.5 → request new creative from Creative Studio', on: true },
+  { id: 3, text: 'If frequency > 3.5 → request new creative from Creative Engine', on: true },
   { id: 4, text: 'If daily spend > 110% of plan → alert media buyer on WhatsApp', on: false },
 ]
 
@@ -30,7 +30,7 @@ export default function Optimize() {
   return (
     <div>
       <PageHeader
-        eyebrow="Media buying copilot, 24/7"
+        eyebrow="Media buying"
         title="Media Buying & Optimization"
         sub="The Optimization Copilot watches every ad around the clock and explains in plain English what to do. Your media buyers approve, it executes."
         right={<TimeSaved manual="2 h / client / day" ai="10 min" />}
@@ -46,7 +46,7 @@ export default function Optimize() {
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.3fr_1fr]">
         <Card glow>
           <CardHeader
-            title={<span className="flex items-center gap-2"><Sparkles size={15} className="text-accent" /> Copilot recommendations ({recs.length})</span>}
+            title={<span className="flex items-center gap-2"><Cpu size={15} className="text-accent" /> Copilot recommendations ({recs.length})</span>}
             sub="Plain-English reasoning, one click to execute"
             right={<Tabs value={mode} onChange={setMode} tabs={[{ id: 'advise', label: 'Advise' }, { id: 'approve', label: 'Approve' }, { id: 'auto', label: 'Autopilot' }]} />}
           />

@@ -6,85 +6,50 @@
   (or add a new [data-theme="..."] block). Every component reads these.
 */
 :root,
-[data-theme="midnight"] {
-  --bg: #08090c;
-  --surface: #0f1116;
-  --surface-2: #151821;
-  --surface-3: #1c2030;
-  --border: #22263a;
-  --border-strong: #30354d;
-  --text: #eef0f6;
-  --muted: #9aa0b4;
-  --faint: #62687e;
-  --accent: #7c9cff;
-  --accent-2: #b48cff;
-  --accent-fg: #0b0d14;
-  --success: #3ddc97;
-  --warning: #ffc861;
-  --danger: #ff6b81;
-  --glow: rgba(124, 156, 255, 0.18);
-  --radius: 14px;
+[data-theme="dark"] {
+  --bg: #0b0b0c;
+  --surface: #111113;
+  --surface-2: #17171a;
+  --surface-3: #1e1e22;
+  --border: #232327;
+  --border-strong: #303036;
+  --text: #ededef;
+  --muted: #9a9aa3;
+  --faint: #65656e;
+  --accent: #6d8dff;
+  --accent-2: #6d8dff;
+  --accent-fg: #ffffff;
+  --primary: #ededef;
+  --primary-fg: #0b0b0c;
+  --success: #3fbf7f;
+  --warning: #e5a83b;
+  --danger: #ef5d6c;
+  --glow: rgba(109, 141, 255, 0.10);
+  --radius: 10px;
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --bg: #f6f7fb;
+  --bg: #f7f7f8;
   --surface: #ffffff;
-  --surface-2: #f1f3f8;
-  --surface-3: #e8ebf3;
-  --border: #e3e6ef;
-  --border-strong: #cfd4e2;
-  --text: #11131a;
-  --muted: #5b6275;
-  --faint: #8d93a6;
-  --accent: #4161ff;
-  --accent-2: #8a4dff;
+  --surface-2: #f4f4f5;
+  --surface-3: #ebebed;
+  --border: #e6e6e9;
+  --border-strong: #d4d4d8;
+  --text: #111113;
+  --muted: #5f5f68;
+  --faint: #93939c;
+  --accent: #3f63e8;
+  --accent-2: #3f63e8;
   --accent-fg: #ffffff;
-  --success: #12a46b;
-  --warning: #c98a00;
-  --danger: #e23d5a;
-  --glow: rgba(65, 97, 255, 0.12);
+  --primary: #111113;
+  --primary-fg: #ffffff;
+  --success: #16955a;
+  --warning: #b7791f;
+  --danger: #d6384a;
+  --glow: rgba(63, 99, 232, 0.08);
+  --radius: 10px;
   color-scheme: light;
-}
-
-[data-theme="desert"] {
-  --bg: #f4efe7;
-  --surface: #fbf8f3;
-  --surface-2: #efe8dc;
-  --surface-3: #e6dccb;
-  --border: #e2d7c5;
-  --border-strong: #cdbfa8;
-  --text: #241c14;
-  --muted: #6e6255;
-  --faint: #9c8f80;
-  --accent: #c2562f;
-  --accent-2: #2f6f6a;
-  --accent-fg: #ffffff;
-  --success: #3d8a5a;
-  --warning: #b97a12;
-  --danger: #c23b3b;
-  --glow: rgba(194, 86, 47, 0.14);
-  color-scheme: light;
-}
-
-[data-theme="emerald"] {
-  --bg: #060b09;
-  --surface: #0c1310;
-  --surface-2: #111b17;
-  --surface-3: #17241f;
-  --border: #1f2e28;
-  --border-strong: #2c4038;
-  --text: #ecf5f0;
-  --muted: #93a89e;
-  --faint: #5d7268;
-  --accent: #4ce0a3;
-  --accent-2: #d8f36a;
-  --accent-fg: #04110b;
-  --success: #4ce0a3;
-  --warning: #f3c969;
-  --danger: #ff7a7a;
-  --glow: rgba(76, 224, 163, 0.16);
-  color-scheme: dark;
 }
 
 @theme inline {
@@ -100,6 +65,8 @@
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
   --color-accent-fg: var(--accent-fg);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -134,20 +101,10 @@ body {
 }
 
 .ai-glow {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent),
-    0 0 32px var(--glow);
+  box-shadow: 0 0 0 1px var(--border-strong);
 }
 
-.ai-gradient-text {
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.ai-gradient {
-  background: linear-gradient(120deg, var(--accent), var(--accent-2));
-}
+.tnum { font-variant-numeric: tabular-nums; }
 
 .bg-grid {
   background-image: linear-gradient(var(--border) 1px, transparent 1px),

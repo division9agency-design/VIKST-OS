@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { AlertTriangle, Check, CheckCircle2, Download, FolderUp, Image, Languages, RefreshCw, ShieldCheck, ShoppingBag, Sparkles, Wand2 } from 'lucide-react'
+import { AlertTriangle, Check, CheckCircle2, Download, FolderUp, Image, Languages, RefreshCw, ShieldCheck, ShoppingBag, Cpu, Wand2 } from 'lucide-react'
 import { brandById } from '../data/mock'
 import { useApp } from '../components/AppState'
 import { Badge, Button, Card, CardHeader, Chip, PageHeader, Progress, Tabs, TimeSaved, Toggle, cx } from '../components/ui'
@@ -10,7 +11,9 @@ type Phase = 'setup' | 'generating' | 'done'
 const aiSuggestions = ['Lasts from 8am to midnight', 'The scent Dubai is talking about', 'Gift-ready in 24h across the UAE']
 
 export default function CreativeStudio() {
-  const { brandId, toast, addHours } = useApp()
+  const { brandId, toast, addHours, addBatch, me, can } = useApp()
+  const navigate = useNavigate()
+  const [sent, setSent] = useState(false)
   const brand = brandById(brandId)
   const [products, setProducts] = useState<number[]>([0])
   const [heads, setHeads] = useState<number[]>([0, 1])
@@ -43,7 +46,7 @@ export default function CreativeStudio() {
   }, [products, heads, formats, langs])
 
   const generate = () => {
-    setPhase('generating'); setProgress(0)
+    setPhase('generating'); setProgress(0); setSent(false)
     let x = 0
     const id = setInterval(() => {
       x += 4 + Math.random() * 6
@@ -57,9 +60,9 @@ export default function CreativeStudio() {
   return (
     <div>
       <PageHeader
-        eyebrow="Graphic design, automated"
-        title="Creative Studio"
-        sub="Pick products and approved headlines. The Static Agent renders every format and language, and Brand QA checks each one before your team sees it."
+        eyebrow="Graphic design"
+        title="Creative Engine"
+        sub="Pick products and approved headlines. The engine renders every format and language, and Brand QA checks each one. Approved batches go straight to the Launch Center."
         right={<TimeSaved manual="16 h" ai="4 min" />}
       />
 
@@ -94,7 +97,7 @@ export default function CreativeStudio() {
               ))}
               {aiOpen && (
                 <div className="rounded-lg border border-dashed border-accent/40 bg-accent/5 p-3">
-                  <div className="mb-2 flex items-center gap-1.5 text-xs text-accent"><Sparkles size={12} /> AI suggestions based on winning ads</div>
+                  <div className="mb-2 flex items-center gap-1.5 text-xs text-accent"><Cpu size={12} /> AI suggestions based on winning ads</div>
                   {aiSuggestions.map((s) => (
                     <div key={s} className="flex items-center justify-between py-1 text-[13px] text-muted">
                       {s}
@@ -129,7 +132,7 @@ export default function CreativeStudio() {
                 <Toggle on={showPrice} onChange={setShowPrice} label="Show price from catalogue" />
               </div>
               <Button variant="ai" className="w-full" onClick={generate} disabled={phase === 'generating'}>
-                <Sparkles size={15} /> {phase === 'done' ? 'Generate again' : `Generate ${output} creatives`}
+                <Cpu size={15} /> {phase === 'done' ? 'Generate again' : `Generate ${output} creatives`}
               </Button>
             </div>
           </Card>
@@ -154,7 +157,7 @@ export default function CreativeStudio() {
 
           {phase === 'generating' && (
             <div className="flex h-full min-h-[600px] flex-col items-center justify-center gap-6 p-10">
-              <div className="ai-gradient flex h-14 w-14 items-center justify-center rounded-2xl"><Sparkles className="animate-pulse text-white" /></div>
+              <div className="bg-primary flex h-14 w-14 items-center justify-center rounded-2xl"><Cpu className="animate-pulse text-primary-fg" /></div>
               <div className="text-center">
                 <div className="text-lg font-semibold">Static Agent is designing…</div>
                 <div className="mt-1 text-sm text-muted">{progress < 30 ? 'Loading brand kit and product packshots' : progress < 65 ? `Rendering ${output} creatives in ${formats.length} formats` : progress < 90 ? 'Brand QA: checking logo, colours, copy length, claims' : 'Building contact sheet'}</div>
@@ -187,7 +190,11 @@ export default function CreativeStudio() {
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-2 border-t border-line p-4">
-                <Button variant="primary" onClick={() => toast('Sent to Launch Center')}><Check size={15} /> Approve & send to Launch</Button>
+                <Button variant="primary" disabled={sent} onClick={() => {
+                  addBatch({ client: brandId, count: output, kind: 'Statics', formats, langs: langs.map((l) => l.toUpperCase()), from: 'Creative Engine', createdBy: me!.name })
+                  setSent(true)
+                  if (can('launch')) { toast('Batch sent to Launch Center'); navigate('/launch') } else toast('Batch sent to the media buyer in Launch Center')
+                }}><Check size={15} /> {sent ? 'Sent to Launch Center' : 'Approve & send to Launch'}</Button>
                 <Button onClick={() => toast('Contact sheet + zip prepared')}><Download size={15} /> Download zip</Button>
                 <Button onClick={() => toast('Uploaded to client Google Drive')}><FolderUp size={15} /> Deliver to Drive</Button>
                 <Button variant="ghost" onClick={() => toast('Shared in Client Portal for approval')}><Image size={15} /> Share with client</Button>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Calculator, Info, Sparkles } from 'lucide-react'
+import { Calculator, Info, Cpu } from 'lucide-react'
 import { Card, CardHeader, PageHeader } from '../components/ui'
 
 type Row = { key: string; label: string; team: 'Creative' | 'Marketing'; people: number; hoursWeek: number; automatable: number }
@@ -67,8 +67,8 @@ export default function Capacity() {
 
         <div className="space-y-4">
           <Card glow className="p-6">
-            <div className="flex items-center gap-2 text-xs text-accent"><Sparkles size={13} /> Capacity unlocked per month</div>
-            <div className="mt-3 text-5xl font-semibold tracking-tight ai-gradient-text">{Math.round(hoursFreed).toLocaleString()} h</div>
+            <div className="flex items-center gap-2 text-xs text-accent"><Cpu size={13} /> Capacity unlocked per month</div>
+            <div className="mt-3 text-5xl font-semibold tracking-tight">{Math.round(hoursFreed).toLocaleString()} h</div>
             <div className="mt-1 text-sm text-muted">of {Math.round(hoursTotal).toLocaleString()} h total team time ({Math.round((hoursFreed / hoursTotal) * 100 || 0)}%)</div>
             <div className="mt-6 grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-surface-2 p-4"><div className="text-xs text-faint">FTE equivalent</div><div className="mt-1 text-2xl font-semibold">{fteFreed.toFixed(1)}</div></div>

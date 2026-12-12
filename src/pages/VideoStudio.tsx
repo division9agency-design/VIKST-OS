@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { Captions, Check, CheckCircle2, Film, Pause, Play, Scissors, Sparkles, Upload, Wand2 } from 'lucide-react'
+import { Captions, Check, CheckCircle2, Film, Pause, Play, Scissors, Cpu, Upload, Wand2 } from 'lucide-react'
 import { brandById } from '../data/mock'
 import { useApp } from '../components/AppState'
 import { Badge, Button, Card, CardHeader, Chip, PageHeader, Progress, TimeSaved, cx } from '../components/ui'
@@ -57,7 +57,7 @@ function VideoFrame({ brandId, line, ar, playing, aspect = '9 / 16', hook }: { b
 }
 
 export default function VideoStudio() {
-  const { brandId, toast, addHours } = useApp()
+  const { brandId, toast, addHours, addBatch, me } = useApp()
   const [clip, setClip] = useState('c1')
   const [phase, setPhase] = useState<Phase>('idle')
   const [p, setP] = useState(0)
@@ -82,7 +82,7 @@ export default function VideoStudio() {
   return (
     <div>
       <PageHeader
-        eyebrow="Video editing, automated"
+        eyebrow="Video editing"
         title="Video Studio"
         sub="Drop in raw UGC or product footage. AI finds the best moments, cuts multiple hooks, adds English and Arabic subtitles and exports every format."
         right={<TimeSaved manual="9 h" ai="6 min" />}
@@ -121,7 +121,7 @@ export default function VideoStudio() {
             <CardHeader
               title={clips.find((c) => c.id === clip)?.name}
               sub="AI timeline: detected moments are colour-coded"
-              right={phase === 'idle' ? <Button variant="ai" onClick={() => run('analyzing', 'analyzed')}><Sparkles size={15} /> Analyse footage</Button> : phase === 'analyzed' ? <Button variant="ai" onClick={() => run('rendering', 'done', 9)}><Scissors size={15} /> Cut 6 variants</Button> : phase === 'done' ? <Badge tone="success"><CheckCircle2 size={12} /> 6 variants ready</Badge> : null}
+              right={phase === 'idle' ? <Button variant="ai" onClick={() => run('analyzing', 'analyzed')}><Cpu size={15} /> Analyse footage</Button> : phase === 'analyzed' ? <Button variant="ai" onClick={() => run('rendering', 'done', 9)}><Scissors size={15} /> Cut 6 variants</Button> : phase === 'done' ? <Badge tone="success"><CheckCircle2 size={12} /> 6 variants ready</Badge> : null}
             />
             <div className="grid gap-6 p-5 md:grid-cols-[220px_1fr]">
               <div className="relative">
@@ -179,7 +179,7 @@ export default function VideoStudio() {
                 ))}
               </div>
               <div className="flex items-center gap-2 border-t border-line p-4">
-                <Button variant="primary" disabled={!approved.length} onClick={() => toast(`${approved.length} videos sent to Launch Center`)}>Send {approved.length || ''} to Launch Center</Button>
+                <Button variant="primary" disabled={!approved.length} onClick={() => { addBatch({ client: brandId, count: approved.length, kind: 'Videos', formats: [fmt], langs: ['EN', 'AR'], from: 'Video Studio', createdBy: me!.name }); toast(`${approved.length} videos sent to Launch Center`); setApproved([]) }}>Send {approved.length || ''} to Launch Center</Button>
                 <span className="text-xs text-faint">Arabic subtitles should be checked by a native speaker before going live.</span>
               </div>
             </Card>

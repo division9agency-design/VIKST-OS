@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FileText, Lightbulb, Radar, Send, Sparkles, Image, Film, Timer } from 'lucide-react'
+import { FileText, Lightbulb, Radar, Send, Cpu, Image, Film, Timer } from 'lucide-react'
 import { angles, brandById, competitorAds } from '../data/mock'
 import { useApp } from '../components/AppState'
 import { Badge, Button, Card, CardHeader, PageHeader, Progress, TimeSaved, cx, useTypewriter } from '../components/ui'
@@ -24,7 +24,7 @@ Hook ideas
 3. Price or offer on screen within 2 seconds
 
 Deliverables
-• 24 statics (1:1, 4:5, 9:16) in EN + AR → Creative Studio
+• 24 statics (1:1, 4:5, 9:16) in EN + AR → Creative Engine
 • 3 UGC videos, 6 hook variants each → Video Studio
 • 2 creators, 45–60s raw footage each
 
@@ -60,7 +60,7 @@ export default function Strategy() {
   return (
     <div>
       <PageHeader
-        eyebrow="Creative strategy, on autopilot"
+        eyebrow="Creative strategy"
         title="Strategy & Briefs"
         sub="Competitor Radar watches the ad libraries 24/7. The Angle Bank turns that into ideas for each client, and the Brief Writer turns an idea into a full brief in seconds."
         right={<TimeSaved manual="3 h / brief" ai="1 min" />}
@@ -107,14 +107,14 @@ export default function Strategy() {
           <CardHeader title="Brief Builder" sub={selected === null ? 'Pick an angle to start' : 'Written by Brief Writer agent, edit anything'} icon={<FileText size={16} />} right={selected !== null && <Badge tone="success"><Timer size={11} /> 41 sec</Badge>} />
           {selected === null ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center text-muted">
-              <Sparkles className="text-accent" />
+              <Cpu className="text-accent" />
               <div className="text-sm">Choose an angle on the left.<br />The agent writes a full brief: goal, audience, hooks, deliverables and shotlist.</div>
             </div>
           ) : (
             <>
               <pre className="flex-1 whitespace-pre-wrap p-5 font-sans text-[13px] leading-relaxed text-fg">{typed}<span className="animate-pulse text-accent">▍</span></pre>
               <div className="flex flex-wrap gap-2 border-t border-line p-4">
-                <Button variant="primary" onClick={() => { toast('Brief sent to Creative Studio'); navigate('/creative') }}><Image size={15} /> Send to Creative Studio</Button>
+                <Button variant="primary" onClick={() => { toast('Brief sent to Creative Engine'); navigate('/creative') }}><Image size={15} /> Send to Creative Engine</Button>
                 <Button onClick={() => { toast('Brief sent to Video Studio'); navigate('/video') }}><Film size={15} /> Send to Video Studio</Button>
                 <Button variant="ghost" onClick={() => toast('Brief + shotlist sent to 2 creators via WhatsApp')}><Send size={15} /> Send to creators</Button>
               </div>

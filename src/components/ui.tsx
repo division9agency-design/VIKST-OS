@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode, type ButtonHTMLAttributes } from 'react'
-import { Clock, Sparkles } from 'lucide-react'
+import { Clock } from 'lucide-react'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -29,10 +29,10 @@ export function CardHeader({ title, sub, right, icon }: { title: ReactNode; sub?
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'ai' | 'danger'; size?: 'sm' | 'md' }
 export function Button({ variant = 'secondary', size = 'md', className, children, ...rest }: BtnProps) {
   const v = {
-    primary: 'bg-accent text-accent-fg hover:brightness-110',
+    primary: 'bg-primary text-primary-fg hover:opacity-90',
     secondary: 'bg-surface-2 text-fg border border-line hover:border-line-strong hover:bg-surface-3',
     ghost: 'text-muted hover:text-fg hover:bg-surface-2',
-    ai: 'ai-gradient text-white hover:brightness-110 shadow-[0_0_24px_var(--glow)]',
+    ai: 'bg-primary text-primary-fg hover:opacity-90',
     danger: 'bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25',
   }[variant]
   const s = size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm'
@@ -63,7 +63,7 @@ export function LiveDot({ tone = 'success' }: { tone?: 'success' | 'warning' | '
 }
 
 export function Progress({ value, className, tone = 'accent' }: { value: number; className?: string; tone?: 'accent' | 'success' | 'warning' | 'danger' }) {
-  const t = { accent: 'ai-gradient', success: 'bg-success', warning: 'bg-warning', danger: 'bg-danger' }[tone]
+  const t = { accent: 'bg-accent', success: 'bg-success', warning: 'bg-warning', danger: 'bg-danger' }[tone]
   return (
     <div className={cx('h-1.5 w-full overflow-hidden rounded-full bg-surface-3', className)}>
       <div className={cx('h-full rounded-full transition-all duration-500', t)} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
@@ -71,15 +71,16 @@ export function Progress({ value, className, tone = 'accent' }: { value: number;
   )
 }
 
-export function Stat({ label, value, delta, hint, icon }: { label: string; value: ReactNode; delta?: string; hint?: string; icon?: ReactNode }) {
-  const up = delta?.startsWith('+')
+export function Stat({ label, value, delta, hint, icon, goodWhenDown }: { label: string; value: ReactNode; delta?: string; hint?: string; icon?: ReactNode; goodWhenDown?: boolean }) {
+  const isDown = !!delta?.startsWith('-')
+  const up = goodWhenDown ?? /time|turnaround|revision|response|brief → live|reaction|escalat/i.test(label) ? isDown : !isDown
   return (
     <Card className="p-5">
       <div className="flex items-center justify-between text-xs text-muted">
         <span>{label}</span>
         {icon}
       </div>
-      <div className="mt-3 text-2xl font-semibold tracking-tight">{value}</div>
+      <div className="tnum mt-3 text-2xl font-semibold tracking-tight">{value}</div>
       <div className="mt-1.5 flex items-center gap-2 text-xs">
         {delta && <span className={up ? 'text-success' : 'text-danger'}>{delta}</span>}
         {hint && <span className="text-faint">{hint}</span>}
@@ -92,8 +93,8 @@ export function PageHeader({ title, sub, right, eyebrow }: { title: string; sub?
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        {eyebrow && <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-accent"><Sparkles size={12} />{eyebrow}</div>}
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        {eyebrow && <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-faint">{eyebrow}</div>}
+        <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
         {sub && <p className="mt-1 max-w-2xl text-sm text-muted">{sub}</p>}
       </div>
       {right && <div className="flex items-center gap-2">{right}</div>}
@@ -103,12 +104,11 @@ export function PageHeader({ title, sub, right, eyebrow }: { title: string; sub?
 
 export function TimeSaved({ manual, ai }: { manual: string; ai: string }) {
   return (
-    <div className="inline-flex items-center gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-1.5 text-xs text-success">
+    <div className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-muted">
       <Clock size={13} />
       <span>
-        Manual ≈ <b>{manual}</b> · With AI <b>{ai}</b>
+        Manual ≈ <b className="text-fg">{manual}</b> · Now <b className="text-success">{ai}</b>
       </span>
-      <span className="text-success/60">(example)</span>
     </div>
   )
 }
@@ -210,3 +210,28 @@ export function Sparkline({ data, color = 'var(--accent)', w = 90, h = 28 }: { d
     </svg>
   )
 }
+
+export function Modal({ open, onClose, title, children, footer, width = 480 }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; width?: number }) {
+  if (!open) return null
+  return (
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className="w-full overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl" style={{ maxWidth: width }} onClick={(e) => e.stopPropagation()}>
+        <div className="border-b border-line px-5 py-4 text-sm font-semibold">{title}</div>
+        <div className="max-h-[70vh] overflow-y-auto p-5">{children}</div>
+        {footer && <div className="flex justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
+      </div>
+    </div>
+  )
+}
+
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+  return (
+    <label className="mb-4 block">
+      <div className="mb-1 text-xs text-muted">{label}</div>
+      {children}
+      {hint && <div className="mt-1 text-[11px] text-faint">{hint}</div>}
+    </label>
+  )
+}
+
+export const inputCls = 'h-9 w-full rounded-md border border-line bg-surface-2 px-3 text-sm outline-none focus:border-fg/40'
