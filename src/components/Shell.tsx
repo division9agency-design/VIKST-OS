@@ -3,7 +3,7 @@ import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-route
 import {
   LayoutDashboard, Image, Film, Lightbulb, Rocket, TrendingUp, MessagesSquare, FileBarChart, Bot,
   Settings, Search, Bell, ChevronDown, ChevronRight, Store, Command, ArrowRight, KanbanSquare, Building2, ShieldCheck, Gauge,
-  Sun, Moon, LogOut, Menu,
+  Sun, Moon, LogOut, Menu, CalendarDays, GraduationCap,
 } from 'lucide-react'
 import { roleLabel, type ModuleId } from '../data/mock'
 import { useApp } from './AppState'
@@ -15,6 +15,7 @@ export const nav: Group[] = [
   { group: null, items: [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, module: 'home' },
     { to: '/tasks', label: 'My tasks', icon: KanbanSquare, module: 'tasks' },
+    { to: '/planner', label: 'Planner', icon: CalendarDays, module: 'tasks' },
     { to: '/clients', label: 'Clients', icon: Building2, module: 'clients' },
   ] },
   { group: 'Production', items: [
@@ -181,7 +182,8 @@ function UserMenu() {
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div className="absolute right-0 top-11 z-50 w-56 rounded-lg border border-line-strong bg-surface p-1 shadow-2xl">
             <div className="px-3 py-2 text-xs text-muted">{me!.email}</div>
-            <NavLink to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-3 py-2 text-[13px] hover:bg-surface-2"><Settings size={14} /> Account & security</NavLink>
+            <NavLink to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-3 py-2 text-[13px] hover:bg-surface-2"><Settings size={14} /> Settings</NavLink>
+            <NavLink to="/onboarding" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-3 py-2 text-[13px] hover:bg-surface-2"><GraduationCap size={14} /> Your onboarding</NavLink>
             <button onClick={logout} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-[13px] text-danger hover:bg-surface-2 cursor-pointer"><LogOut size={14} /> Sign out</button>
           </div>
         </>
@@ -222,7 +224,7 @@ export function Shell() {
         <header className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-4 py-2 lg:px-6">
           <button className="rounded-md p-1.5 text-muted hover:bg-surface-2 lg:hidden" onClick={() => setMobileNav(true)}><Menu size={18} /></button>
           <ClientSwitcher />
-          <div className="hidden text-[13px] text-faint md:block">/ <span className="text-muted">{current?.label ?? (loc.pathname.startsWith('/settings') ? 'Settings' : '')}</span></div>
+          <div className="hidden text-[13px] text-faint md:block">/ <span className="text-muted">{current?.label ?? (loc.pathname.startsWith('/settings') ? 'Settings' : loc.pathname.startsWith('/onboarding') ? 'Your onboarding' : '')}</span></div>
           <button onClick={() => setCmd(true)} className="ml-auto flex h-8 w-full max-w-xs items-center gap-2 rounded-md border border-line bg-surface-2 px-3 text-[13px] text-faint hover:border-line-strong cursor-pointer">
             <Search size={13} /> <span className="hidden sm:inline">Search</span>
             <span className="ml-auto hidden items-center gap-0.5 rounded border border-line px-1.5 text-[10px] sm:flex"><Command size={10} />K</span>
@@ -238,7 +240,7 @@ export function Shell() {
         </header>
         <main id="main" className="flex-1 overflow-y-auto">
           <div className="mx-auto max-w-[1320px] px-5 py-8 lg:px-12 lg:py-12">
-            <Outlet />
+            <div key={loc.pathname} className="page-in"><Outlet /></div>
           </div>
         </main>
       </div>

@@ -23,7 +23,7 @@ export default function Clients() {
           const comps = competitors.filter((x) => x.client === c.id)
           return (
             <Link key={c.id} to={`/clients/${c.id}`}>
-              <Card className="p-5 transition-colors hover:border-line-strong">
+              <Card className="lift p-5 hover:border-line-strong">
                 <div className="flex items-center gap-3">
                   <BrandMark brand={c} size={40} />
                   <div className="min-w-0 flex-1">

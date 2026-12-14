@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bot, Plus, User as UserIcon, Building2 } from 'lucide-react'
+import { Bot, Plus } from 'lucide-react'
 import { agents, type ModuleId, type TaskStatus } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Avatar, Badge, Button, Field, Modal, PageHeader, Tabs, cx, inputCls } from '../components/ui'
+import { Avatar, Button, Field, Modal, PageHeader, Tabs, cx, inputCls } from '../components/ui'
 import { moduleRoute } from './Dashboard'
 
 const cols: { id: TaskStatus; label: string }[] = [
@@ -40,7 +40,7 @@ export default function Tasks() {
         sub="Everything the team works on. Agents create tasks automatically when something needs a human, so nothing falls through the cracks."
         right={<Button variant="primary" onClick={() => setOpen(true)}><Plus size={14} /> New task</Button>}
       />
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-6 flex flex-wrap items-center gap-3">
         <Tabs value={scope} onChange={setScope} tabs={[{ id: 'mine', label: 'My tasks' }, { id: 'all', label: lead ? 'Everyone' : 'My clients' }]} />
         <select value={client} onChange={(e) => setClient(e.target.value)} className="h-8 rounded-md border border-line bg-surface px-2 text-xs">
           <option value="all">All clients</option>
@@ -54,28 +54,22 @@ export default function Tasks() {
           const items = visible.filter((t) => t.status === col.id)
           return (
             <div key={col.id} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag) { updateTask(drag, { status: col.id }); setDrag(null) } }}
-              className={cx('min-h-[300px] rounded-[var(--radius)] border border-line bg-surface-2/50 p-2', drag && 'border-dashed border-line-strong')}>
-              <div className="mb-2 flex items-center justify-between px-2 pt-1 text-xs font-medium text-muted">{col.label}<span className="tnum text-faint">{items.length}</span></div>
-              <div className="space-y-2">
+              className={cx('min-h-[300px] rounded-[var(--radius)] bg-surface-2/60 p-2.5', drag && 'border-dashed border-line-strong')}>
+              <div className="mb-3 flex items-center justify-between px-1.5 pt-1 text-[13px] font-medium">{col.label}<span className="tnum text-faint">{items.length}</span></div>
+              <div className="space-y-2.5">
                 {items.map((t) => {
                   const who = users.find((u) => u.id === t.assignee)
                   const c = myClients.find((x) => x.id === t.client)
                   const ag = agents.find((a) => a.id === t.agent)
                   return (
-                    <div key={t.id} draggable onDragStart={() => setDrag(t.id)} onDragEnd={() => setDrag(null)} className="cursor-grab rounded-lg border border-line bg-surface p-3 hover:border-line-strong active:cursor-grabbing">
-                      <div className={cx('text-[13px] leading-snug', t.status === 'done' && 'text-faint line-through')}>{t.title}</div>
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        {moduleLabels[t.module] && <Badge>{moduleLabels[t.module]}</Badge>}
-                        {c && <span className="flex items-center gap-1 text-[11px] text-faint"><Building2 size={11} />{c.name}</span>}
-                      </div>
-                      <div className="mt-2.5 flex items-center gap-2 border-t border-line pt-2 text-[11px] text-faint">
-                        {who && <Avatar name={who.name} size={18} />}
-                        <span>{who?.name.split(' ')[0]}</span>
-                        <span className="ml-auto flex items-center gap-1">{t.source === 'Agent' ? <><Bot size={11} /> {ag?.name}</> : t.source === 'Client' ? <><Building2 size={11} /> Client</> : <><UserIcon size={11} /> Manual</>}</span>
-                      </div>
-                      <div className="mt-1.5 flex items-center justify-between text-[11px]">
-                        <span className={t.due === 'Today' && t.status !== 'done' ? 'text-warning' : 'text-faint'}>Due {t.due}</span>
-                        {can(t.module) && <Link to={moduleRoute[t.module]} className="text-muted hover:text-fg">Open →</Link>}
+                    <div key={t.id} draggable onDragStart={() => setDrag(t.id)} onDragEnd={() => setDrag(null)} className="lift group cursor-grab rounded-lg border border-line bg-surface p-4 hover:border-line-strong active:cursor-grabbing">
+                      <div className={cx('text-[13.5px] leading-snug', t.status === 'done' && 'text-faint line-through')}>{t.title}</div>
+                      <div className="mt-1.5 truncate text-[12px] text-faint">{c?.name}{moduleLabels[t.module] && <> · {moduleLabels[t.module]}</>}</div>
+                      <div className="mt-4 flex items-center gap-2 text-[12px]">
+                        {who && <Avatar name={who.name} size={22} />}
+                        <span className={t.due === 'Today' && t.status !== 'done' ? 'text-warning' : 'text-faint'}>{t.due}</span>
+                        {t.source === 'Agent' && <span title={`Created by ${ag?.name}`} className="ml-1 text-faint"><Bot size={12} /></span>}
+                        {can(t.module) && <Link to={moduleRoute[t.module]} className="ml-auto text-faint opacity-0 transition-opacity group-hover:opacity-100 hover:text-fg">Open</Link>}
                       </div>
                     </div>
                   )

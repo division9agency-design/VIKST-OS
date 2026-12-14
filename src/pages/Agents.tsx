@@ -16,7 +16,7 @@ const decisions = [
 
 function PreviewCard({ a, p }: { a: Agent; p: Preview }) {
   return (
-    <div className="overflow-hidden rounded-[var(--radius)] border border-line-strong bg-surface shadow-[0_16px_48px_-12px_rgba(0,0,0,0.35)]">
+    <div className="pop-in overflow-hidden rounded-[var(--radius)] border border-line-strong bg-surface shadow-[0_16px_48px_-12px_rgba(0,0,0,0.35)]">
       <div className="flex items-center gap-2 border-b border-line px-4 py-3">
         <ToolIcon name={a.icon} size={15} />
         <span className="text-[13px] font-medium">{deptLabel(a.dept)}</span>
@@ -197,8 +197,8 @@ export default function Agents() {
       </div>
 
       {sel && (
-        <div className="fixed inset-0 z-[70] flex justify-end bg-black/40" onClick={() => setSelected(null)}>
-          <div className="h-full w-full max-w-md overflow-y-auto border-l border-line-strong bg-surface p-7" onClick={(e) => e.stopPropagation()}>
+        <div className="fade-in fixed inset-0 z-[70] flex justify-end bg-black/40" onClick={() => setSelected(null)}>
+          <div className="slide-in h-full w-full max-w-md overflow-y-auto border-l border-line-strong bg-surface p-7" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-2"><ToolIcon name={sel.icon} size={18} /></div>

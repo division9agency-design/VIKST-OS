@@ -4,14 +4,14 @@ import { Check, Download, Send } from 'lucide-react'
 import { brandById } from '../data/mock'
 import { adMetrics, mergeDays, sumDays } from '../data/campaigns'
 import { useApp } from '../components/AppState'
-import { Badge, BrandMark, Button, Card, PageHeader, cx, useTypewriter } from '../components/ui'
+import { Avatar, Badge, BrandMark, Button, Card, PageHeader, cx } from '../components/ui'
 import { CreativeTile } from '../components/CreativeTile'
 
 const aed = (n: number) => 'AED ' + Math.round(n).toLocaleString('en-US')
 const ch = (a: number, b: number) => (b ? `${a >= b ? '+' : ''}${(((a - b) / b) * 100).toFixed(0)}%` : '')
 
 export default function Reports() {
-  const { brandId, setBrandId, toast, addHours, myClients, campaigns, addPortalItem, portal } = useApp()
+  const { brandId, setBrandId, toast, addHours, myClients, campaigns, addPortalItem, portal, users } = useApp()
   const b = brandById(brandId)
   const [sentNow, setSentNow] = useState<string[]>([])
   const ads = useMemo(() => campaigns.filter((c) => c.client === b.id).flatMap((c) => c.adsets.flatMap((s) => s.ads)), [campaigns, b.id])
@@ -22,8 +22,14 @@ export default function Reports() {
   const top = ranked.slice(0, 3)
   const worst = ranked.slice(-2)
   const arShare = ads.filter((a) => a.creative.lang === 'ar').length / (ads.length || 1)
-  const summary = `${b.name} made ${aed(week.revenue)} from ${aed(week.spend)} ad spend this week, a ${week.roas.toFixed(2)}x ROAS (${ch(week.roas, prev.roas) || 'flat'} vs last week). ${week.purchases} purchases at ${aed(week.cpa)} each. ${top[0] ? `The best ad was ${top[0].a.name} at ${top[0].m.roas.toFixed(1)}x.` : ''} ${Math.round(arShare * 100)}% of live ads are in Arabic. Next week we scale the top two ads, replace ${worst.length} weaker ads with new variants and keep testing new hooks.`
-  const typed = useTypewriter(summary, 6)
+  const friendly = (x: (typeof ads)[number]) => `${x.creative.lang === 'ar' ? 'Arabic' : 'English'} ${x.creative.format} ${x.kind === 'Static' ? 'static' : 'video'} for ${b.products[x.creative.productIdx]?.name ?? 'the hero product'}`
+  const roasCh = ch(week.roas, prev.roas)
+  const notes: [string, string][] = [
+    ['This week', `${aed(week.revenue)} in sales from ${aed(week.spend)} ad spend. That is ${week.roas.toFixed(2)}x return, ${roasCh ? `${roasCh} compared to last week` : 'the same as last week'}. ${week.purchases.toLocaleString()} orders at ${aed(week.cpa)} per order.`],
+    ['What worked', top[0] ? `The ${friendly(top[0].a)} brought back ${top[0].m.roas.toFixed(1)}x. ${Math.round(arShare * 100)}% of live ads are in Arabic.` : 'Not enough spend yet to name a clear winner.'],
+    ['Next week', `We put more budget on the two best ads, replace ${worst.length} weaker ${worst.length === 1 ? 'ad' : 'ads'} with fresh versions and test new opening hooks.`],
+  ]
+  const am = users.find((u) => u.role === 'account_manager' && u.clients.includes(b.id))
   const sent = sentNow.includes(b.id)
   const lastSent = portal.find((p) => p.client === b.id && p.kind === 'report')
 
@@ -62,8 +68,15 @@ export default function Reports() {
         </div>
         <div className="grid gap-6 p-6 xl:grid-cols-[1.4fr_1fr]">
           <div>
-            <div className="mb-3 text-sm font-medium">Summary</div>
-            <p className="text-[14px] leading-relaxed text-muted">{typed}</p>
+            <div className="divide-y divide-line rounded-[var(--radius)] border border-line">
+              {notes.map(([k, v]) => (
+                <div key={k} className="grid gap-1 px-5 py-4 sm:grid-cols-[120px_1fr] sm:gap-6">
+                  <div className="text-[13px] font-medium">{k}</div>
+                  <p className="text-[14px] leading-relaxed text-muted">{v}</p>
+                </div>
+              ))}
+            </div>
+            {am && <div className="mt-3 flex items-center gap-2 text-[12px] text-faint"><Avatar name={am.name} size={20} /> Checked by {am.name}, account manager</div>}
             <div className="mt-6 h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={daily}>
@@ -91,8 +104,8 @@ export default function Reports() {
             </div>
             <div>
               <div className="mb-2 text-sm font-medium">Next week</div>
-              {[`Scale ${top[0]?.a.name ?? 'the best ad'} by 20%`, `Replace ${worst.map((w) => w.a.name).join(' and ') || 'weaker ads'}`, 'Launch new hook variants from Video Studio', 'Test an Arabic-first creative set'].map((x) => (
-                <div key={x} className="flex items-start gap-2 py-1 text-[13px] text-muted"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-faint" /> <span className="break-all">{x}</span></div>
+              {[`Scale the ${top[0] ? friendly(top[0].a) : 'best ad'} by 20%`, `Replace the ${worst.map((w) => friendly(w.a)).join(' and the ') || 'weaker ads'}`, 'Launch new hook variants from Video Studio', 'Test an Arabic-first creative set'].map((x) => (
+                <div key={x} className="flex items-start gap-2 py-1 text-[13px] text-muted"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-faint" /> <span>{x}</span></div>
               ))}
             </div>
             <Badge tone={sent ? 'success' : 'warning'}>{sent ? 'Sent to client portal' : lastSent ? `Last sent ${lastSent.date} · this one is a draft` : 'Draft · check before sending'}</Badge>

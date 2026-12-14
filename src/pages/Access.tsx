@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, KeyRound, Lock, Mail, Plus, ShieldCheck, UserX } from 'lucide-react'
 import { roles, roleLabel, type ModuleId, type RoleId } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Avatar, Badge, Button, Card, CardHeader, Field, Modal, PageHeader, Tabs, Toggle, cx, inputCls } from '../components/ui'
+import { Avatar, BrandMark, Button, Card, CardHeader, Field, Modal, PageHeader, Tabs, Toggle, cx, inputCls } from '../components/ui'
 
 const modules: { id: ModuleId; label: string }[] = [
   { id: 'home', label: 'Dashboard' }, { id: 'tasks', label: 'Tasks' }, { id: 'clients', label: 'Clients' }, { id: 'strategy', label: 'Strategy' },
@@ -42,11 +42,11 @@ export default function Access() {
         <Card>
           <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
-              <thead><tr className="border-b border-line text-left text-xs text-faint">{['Name', 'Role', 'Clients', '2FA', 'Status', 'Last sign-in', ''].map((h) => <th key={h} className="px-5 py-2.5 font-medium">{h}</th>)}</tr></thead>
+              <thead><tr className="border-b border-line text-left text-xs text-faint">{['Name', 'Role', 'Clients', '2FA', 'Status', 'Last sign-in', ''].map((h) => <th key={h} className="whitespace-nowrap px-5 py-3 font-medium">{h}</th>)}</tr></thead>
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id} className={cx('border-b border-line last:border-0', u.status === 'disabled' && 'opacity-50')}>
-                    <td className="px-5 py-3"><div className="flex items-center gap-3"><Avatar name={u.name} /><div><div className="font-medium">{u.name}</div><div className="text-[11px] text-faint">{u.email}</div></div></div></td>
+                    <td className="px-5 py-4"><div className="flex items-center gap-3"><Avatar name={u.name} size={34} /><div><div className="whitespace-nowrap font-medium">{u.name}</div><div className="text-[11px] text-faint">{u.email}</div></div></div></td>
                     <td className="px-5 py-3">
                       {u.role === 'owner' ? <span className="text-muted">Owner / Admin</span> : (
                         <select value={u.role} onChange={(e) => { updateUser(u.id, { role: e.target.value as RoleId }); toast(`${u.name} is now ${roleLabel(e.target.value as RoleId)}`) }} className="h-8 rounded-md border border-line bg-surface-2 px-2 text-xs">
@@ -54,10 +54,14 @@ export default function Access() {
                         </select>
                       )}
                     </td>
-                    <td className="px-5 py-3"><div className="flex max-w-[220px] flex-wrap gap-1">{u.role === 'owner' ? <Badge>All</Badge> : u.clients.map((c) => <Badge key={c}>{clients.find((x) => x.id === c)?.name ?? c}</Badge>)}</div></td>
-                    <td className="px-5 py-3">{u.twoFA ? <Badge tone="success"><Check size={11} /> On</Badge> : <Badge tone="warning">Pending</Badge>}</td>
-                    <td className="px-5 py-3"><Badge tone={u.status === 'active' ? 'success' : u.status === 'invited' ? 'accent' : 'neutral'}>{u.status}</Badge></td>
-                    <td className="px-5 py-3 text-muted">{u.lastLogin}</td>
+                    <td className="px-5 py-4">{u.role === 'owner' || u.clients.length === clients.length ? <span className="text-muted">All clients</span> : (
+                      <div className="flex items-center gap-2" title={u.clients.map((c) => clients.find((x) => x.id === c)?.name ?? c).join(', ')}>
+                        <div className="flex gap-1">{u.clients.slice(0, 4).map((c) => { const b = clients.find((x) => x.id === c); return b ? <BrandMark key={c} brand={b} size={22} /> : null })}</div>
+                        <span className="text-muted">{u.clients.length}</span>
+                      </div>)}</td>
+                    <td className="px-5 py-4">{u.twoFA ? <span className="inline-flex items-center gap-1 text-muted"><ShieldCheck size={13} className="text-success" /> On</span> : <span className="text-warning">Pending</span>}</td>
+                    <td className="px-5 py-4"><span className={cx('inline-flex items-center gap-1.5 capitalize', u.status === 'active' ? 'text-muted' : 'text-accent')}><span className={cx('h-1.5 w-1.5 rounded-full', u.status === 'active' ? 'bg-success' : u.status === 'invited' ? 'bg-accent' : 'bg-faint')} />{u.status}</span></td>
+                    <td className="whitespace-nowrap px-5 py-4 text-muted">{u.lastLogin}</td>
                     <td className="px-5 py-3 text-right">
                       {u.role !== 'owner' && (
                         <div className="flex justify-end gap-1">

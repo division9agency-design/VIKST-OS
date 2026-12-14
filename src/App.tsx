@@ -3,6 +3,8 @@ import { AppProvider, useApp } from './components/AppState'
 import { Shell } from './components/Shell'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
+import Planner from './pages/Planner'
+import Onboarding from './pages/Onboarding'
 import Tasks from './pages/Tasks'
 import Clients from './pages/Clients'
 import ClientDetail from './pages/ClientDetail'
@@ -28,6 +30,8 @@ function Routed() {
         <Route element={<Shell />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/tasks" element={<Tasks />} />
+          <Route path="/planner" element={<Planner />} />
+          <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/clients" element={<Clients />} />
           <Route path="/clients/:id" element={<ClientDetail />} />
           <Route path="/agents" element={<Agents />} />

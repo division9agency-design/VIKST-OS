@@ -196,7 +196,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed bottom-5 right-5 z-[100] flex flex-col gap-2">
         {toasts.map((t) => (
-          <div key={t.id} className="pointer-events-auto flex items-center gap-2 rounded-lg border border-line-strong bg-surface-2 px-4 py-3 text-sm shadow-2xl">
+          <div key={t.id} className="pop-in pointer-events-auto flex items-center gap-2 rounded-lg border border-line-strong bg-surface-2 px-4 py-3 text-sm shadow-2xl">
             <CheckCircle2 size={16} className="text-success" />
             {t.text}
           </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode, type ButtonHTMLAttributes } from 'react'
+import { type ReactNode, type ButtonHTMLAttributes } from 'react'
 import { Clock } from 'lucide-react'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -152,14 +152,15 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
   )
 }
 
+// Demo team photos (fictional people, AI-generated) live in /public/team.
+const photos = new Set(['viktor', 'sara', 'yusuf', 'mia', 'karim', 'noor', 'omar', 'lina', 'aisha', 'hamza', 'elena', 'rami', 'dina'])
+
 export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
+  const first = name.split(' ')[0].toLowerCase()
+  if (photos.has(first)) return <img src={`/team/${first}.webp`} alt={name} width={size} height={size} className="shrink-0 rounded-full bg-surface-3 object-cover" style={{ width: size, height: size }} />
   const initials = name.split(' ').map((p) => p[0]).join('').slice(0, 2)
-  const hue = [...name].reduce((s, c) => s + c.charCodeAt(0), 0) % 360
   return (
-    <div
-      className="flex shrink-0 items-center justify-center rounded-full text-[10px] font-medium text-white"
-      style={{ width: size, height: size, background: `linear-gradient(135deg, hsl(${hue} 60% 45%), hsl(${(hue + 40) % 360} 60% 35%))` }}
-    >
+    <div className="flex shrink-0 items-center justify-center rounded-full bg-surface-3 text-[10px] font-medium text-muted" style={{ width: size, height: size }}>
       {initials}
     </div>
   )
@@ -176,20 +177,9 @@ export function BrandMark({ brand, size = 32 }: { brand: { initials: string; col
   )
 }
 
-export function useTypewriter(text: string, speed = 12, start = true) {
-  const [out, setOut] = useState('')
-  useEffect(() => {
-    if (!start) { setOut(''); return }
-    setOut('')
-    let i = 0
-    const id = setInterval(() => {
-      i += 2
-      setOut(text.slice(0, i))
-      if (i >= text.length) clearInterval(id)
-    }, speed)
-    return () => clearInterval(id)
-  }, [text, speed, start])
-  return out
+// Text appears at once (no typing effect); the container fades in via the .appear class.
+export function useTypewriter(text: string, _speed = 12, start = true) {
+  return start ? text : ''
 }
 
 export function Empty({ icon, title, sub }: { icon: ReactNode; title: string; sub?: string }) {
@@ -215,8 +205,8 @@ export function Sparkline({ data, color = 'var(--accent)', w = 90, h = 28 }: { d
 export function Modal({ open, onClose, title, children, footer, width = 480 }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; width?: number }) {
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div className="w-full overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl" style={{ maxWidth: width }} onClick={(e) => e.stopPropagation()}>
+    <div className="fade-in fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className="pop-in w-full overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl" style={{ maxWidth: width }} onClick={(e) => e.stopPropagation()}>
         <div className="border-b border-line px-5 py-4 text-sm font-medium">{title}</div>
         <div className="max-h-[70vh] overflow-y-auto p-5">{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
