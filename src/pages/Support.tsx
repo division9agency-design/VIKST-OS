@@ -32,14 +32,14 @@ export default function Support() {
         sub="Every comment and DM on your clients' ads in one inbox. The Comment Agent answers simple questions in English and Arabic, and routes complaints to a human."
       />
 
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-6 xl:grid-cols-4">
         <Stat label="Messages today" value="412" hint="comments + DMs" icon={<MessagesSquare size={15} />} />
         <Stat label="Answered by AI" value="78%" delta="+9%" hint="auto-sent" />
         <Stat label="Avg. response time" value="2 min" delta="-96%" hint="was ~1 h" icon={<CheckCircle2 size={15} />} />
         <Stat label="Purchase-intent leads" value="37" hint="sent to client" icon={<UserRound size={15} />} />
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[380px_1fr]">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[380px_1fr]">
         <Card>
           <CardHeader title="Inbox" right={<Tabs value={tab} onChange={setTab} tabs={[{ id: 'all', label: 'All' }, { id: 'approval', label: 'Approve' }, { id: 'escalated', label: 'Escalated' }]} />} />
           <div className="divide-y divide-line">

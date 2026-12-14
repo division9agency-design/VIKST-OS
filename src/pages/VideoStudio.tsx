@@ -107,8 +107,8 @@ export default function VideoStudio() {
         sub="Drop in raw UGC or product footage. AI finds the best moments, cuts multiple hooks, adds English and Arabic subtitles and exports every format."
       />
 
-      <div className="grid gap-4 xl:grid-cols-[320px_1fr]">
-        <div className="space-y-4">
+      <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
+        <div className="space-y-6">
           <Card>
             <CardHeader title="Raw footage" sub="From creators, shoots or Drive" icon={<Film size={16} />} />
             <div className="space-y-2 p-3">
@@ -136,7 +136,7 @@ export default function VideoStudio() {
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-6">
           <Card>
             <CardHeader
               title={cur?.name}
@@ -165,7 +165,7 @@ export default function VideoStudio() {
                   </div>
                 )}
                 {(phase === 'analyzed' || phase === 'done') && (
-                  <div className="mt-4 space-y-1.5">
+                  <div className="mt-6 space-y-1.5">
                     <div className="text-xs text-muted">Transcript with AI tags</div>
                     {transcript.map((t) => (
                       <div key={t.t} className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-[13px] hover:bg-surface-2">
@@ -188,7 +188,7 @@ export default function VideoStudio() {
                 sub="Same footage, different first 3 seconds"
                 right={<div className="flex gap-2"><Chip active={subLang === 'en'} onClick={() => setSubLang('en')}>EN subs</Chip><Chip active={subLang === 'ar'} onClick={() => setSubLang('ar')}><span className="font-arabic">AR</span> subs</Chip>{(['9:16', '4:5', '1:1'] as const).map((f) => <Chip key={f} active={fmt === f} onClick={() => setFmt(f)}>{f}</Chip>)}</div>}
               />
-              <div className="grid grid-cols-2 gap-4 p-5 md:grid-cols-3 xl:grid-cols-6">
+              <div className="grid grid-cols-2 gap-6 p-5 md:grid-cols-3 xl:grid-cols-6">
                 {variants.map((v, i) => (
                   <motion.div key={v.hook} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
                     <VideoFrame brandId={brandId} line={subLang === 'ar' ? v.lineAr : v.line} ar={subLang === 'ar'} hook={v.hook} aspect={aspect} playing={i === 0} src={cur?.src || undefined} start={i / 6} />

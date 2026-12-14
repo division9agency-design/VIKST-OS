@@ -51,7 +51,7 @@ export default function Portal() {
               <div className="text-2xl font-medium">{b.name}</div>
             </div>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-6 md:grid-cols-4">
             {[['Revenue from ads, 30 days', `AED ${Math.round(m.revenue).toLocaleString()}`], ['ROAS, 30 days', `${m.roas.toFixed(1)}x`], ['Ads live', String(live)], ['Waiting for your approval', String(waiting.length)]].map(([k, v]) => (
               <div key={k} className="rounded-xl p-4" style={{ background: `${b.colors.fg}14` }}>
                 <div className="text-xs opacity-70">{k}</div>
@@ -62,13 +62,13 @@ export default function Portal() {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-        <div className="space-y-4">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+        <div className="space-y-6">
           {waiting.length === 0 && <Card><Empty icon={<Check size={18} />} title="Nothing waiting for approval" sub="New creatives shared from the Creative Engine appear here" /></Card>}
           {waiting.map((p, pi) => (
             <Card key={p.id}>
               <CardHeader title={p.title} sub={`Shared ${p.date} · approve or ask for changes`} right={<Button size="sm" variant="primary" onClick={() => approve(p.id, p.title)}><Check size={13} /> Approve all</Button>} />
-              <div className="grid grid-cols-3 gap-3 p-5 md:grid-cols-6">
+              <div className="grid grid-cols-3 gap-5 p-5 md:grid-cols-6">
                 {formats.map((f, i) => <CreativeTile key={i} brand={b} productIdx={i + pi} headlineIdx={i} format={f} variant={i + pi} lang={i % 3 === 2 ? 'ar' : 'en'} />)}
               </div>
               <div className="border-t border-line px-5 py-3">
@@ -86,7 +86,7 @@ export default function Portal() {
           ))}
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-6">
           <Card>
             <CardHeader title="Ask VIKST something" sub={am ? `Goes to ${am.name}, your account manager` : 'Goes to your account manager'} />
             <div className="p-4">

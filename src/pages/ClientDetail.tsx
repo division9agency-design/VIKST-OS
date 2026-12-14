@@ -46,16 +46,16 @@ export default function ClientDetail() {
 
       {tab === 'overview' && (
         <>
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
             <Stat label="Revenue / mo" value={`AED ${Math.round(c.revenue / 1000)}k`} delta="+18%" />
             <Stat label="Ad spend / mo" value={`AED ${Math.round(c.spend / 1000)}k`} delta="+6%" />
             <Stat label="ROAS" value={`${c.roas}x`} delta={c.status === 'Needs attention' ? '-0.6' : '+0.4'} />
             <Stat label="Open tasks" value={String(clientTasks.length)} />
           </div>
-          <div className="mt-4 grid gap-4 xl:grid-cols-[1.3fr_1fr]">
+          <div className="mt-6 grid gap-6 xl:grid-cols-[1.3fr_1fr]">
             <Card>
               <CardHeader title="Best performing creatives" sub="Last 14 days" />
-              <div className="grid grid-cols-3 gap-4 p-5">
+              <div className="grid grid-cols-3 gap-6 p-5">
                 {[0, 1, 2].map((i) => (
                   <div key={i}>
                     <CreativeTile brand={c} productIdx={i} headlineIdx={i} format="4:5" variant={i} lang={i === 1 ? 'ar' : 'en'} />
@@ -86,7 +86,7 @@ export default function ClientDetail() {
 
       {tab === 'competitors' && (
         <>
-          <div className="grid gap-4 xl:grid-cols-[1fr_1.4fr]">
+          <div className="grid gap-6 xl:grid-cols-[1fr_1.4fr]">
             <Card>
               <CardHeader title="Share of voice" sub="Estimated share of active ads in the category, UAE" icon={<Radar size={15} />} />
               <div className="h-64 p-4">
@@ -185,7 +185,7 @@ export default function ClientDetail() {
       {tab === 'connections' && <ClientConnectionsPanel clientId={c.id} clientName={c.name} />}
 
       {tab === 'team' && (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-6 xl:grid-cols-2">
           <Card>
             <CardHeader title="People on this account" />
             <div className="divide-y divide-line">
@@ -193,9 +193,9 @@ export default function ClientDetail() {
             </div>
           </Card>
           <Card>
-            <CardHeader title="Automations running for this client" />
+            <CardHeader title="Agents working for this client" />
             <div className="divide-y divide-line">
-              {agents.filter((a) => a.status !== 'idle').map((a) => <div key={a.id} className="flex items-center gap-3 px-5 py-3 text-[13px]"><Bot size={14} className="text-faint" /><span className="flex-1">{a.name}</span><LiveDot tone={a.status === 'running' ? 'success' : 'warning'} /></div>)}
+              {agents.filter((a) => a.status === 'running' || a.status === 'waiting').map((a) => <div key={a.id} className="flex items-center gap-3 px-5 py-3 text-[13px]"><Bot size={14} className="text-faint" /><span className="flex-1">{a.name}</span><LiveDot tone={a.status === 'running' ? 'success' : 'warning'} /></div>)}
             </div>
           </Card>
         </div>

@@ -125,7 +125,7 @@ export default function Optimize() {
         <span className="ml-auto text-[12px] text-faint">{scope.length} campaigns · {allAds.length} ads · demo data</span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-6">
         <Stat label="Amount spent" value={aed(cur.spend)} delta={pct(cur.spend, prev.spend)} vs={`vs previous ${n} days`} goodWhenDown={false} />
         <Stat label="Purchase value" value={aed(cur.revenue)} delta={pct(cur.revenue, prev.revenue)} vs={`vs previous ${n} days`} />
         <Stat label="ROAS" value={`${cur.roas.toFixed(2)}x`} delta={pct(cur.roas, prev.roas)} vs={`vs previous ${n} days`} />
@@ -134,7 +134,7 @@ export default function Optimize() {
         <Stat label="CTR (link)" value={`${cur.ctr.toFixed(2)}%`} delta={pct(cur.ctr, prev.ctr)} vs={`vs previous ${n} days`} />
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <Card>
           <CardHeader title="Spend and purchase value per day" sub={client === 'all' ? 'All your clients' : brandById(client).name} />
           <div className="h-64 px-2 pb-3 pt-4">
@@ -222,7 +222,7 @@ export default function Optimize() {
         </div>
       </Card>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader title="Automation rules" sub="Checked every 30 minutes on all accounts" right={<Button size="sm" variant="ghost" onClick={() => setRuleOpen(true)}><Plus size={13} /> Rule</Button>} />
           <div className="space-y-1 p-3">

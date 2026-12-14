@@ -80,14 +80,14 @@ export default function Capacity() {
         right={<Tabs value={withSystem ? 'with' : 'without'} onChange={(v) => setWithSystem(v === 'with')} tabs={[{ id: 'without', label: 'Today' }, { id: 'with', label: 'With VIKST OS' }]} />}
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
         <Card className="p-5"><div className="text-[12px] text-muted">Team load</div><div className="tnum mt-1 text-[26px] font-medium">{Math.round(withSystem ? overallNow : overallToday)}%</div><div className="text-[11px] text-faint">{withSystem ? `was ${Math.round(overallToday)}% today` : `${people} people, ${clients} clients`}</div></Card>
         <Card className="p-5"><div className="text-[12px] text-muted">Runs out first</div><div className="mt-1 text-[20px] font-medium leading-8">{bottleneck.label}</div><div className="text-[11px] text-faint">{Math.round(bottleneck.pct)}% loaded</div></Card>
         <Card className="p-5"><div className="text-[12px] text-muted">Room for new {tiers.find((t) => t.id === newTier)!.label.toLowerCase()} clients</div><div className="tnum mt-1 text-[26px] font-medium">{roomTotal}</div><div className="text-[11px] text-faint">without hiring, at max {limit}% load</div></Card>
         <Card className="p-5"><div className="text-[12px] text-muted">Extra revenue that unlocks</div><div className="tnum mt-1 text-[26px] font-medium">AED {Math.round((roomTotal * fee) / 1000)}k</div><div className="text-[11px] text-faint">per month, at AED {fee / 1000}k fee</div></Card>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.5fr_1fr]">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <Card>
           <CardHeader title="Load per role" sub={`Line = max ${limit}% load, so there is room for rush work from big clients`}
             right={<div className="flex items-center gap-2 text-[12px] text-muted">New client type <select value={newTier} onChange={(e) => setNewTier(e.target.value as Tier)} className="rounded-md border border-line bg-surface-2 px-2 py-1 text-[12px] text-fg">{tiers.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></div>} />
@@ -103,13 +103,13 @@ export default function Capacity() {
           </div>
         </Card>
 
-        <div className="space-y-4">
+        <div className="space-y-6">
           <Card>
             <CardHeader title="Plan growth" sub="What does it take to add clients?" />
             <div className="p-5">
               <div className="flex items-center justify-between text-[13px]"><span className="text-muted">Add {tiers.find((t) => t.id === newTier)!.label.toLowerCase()} clients</span><b className="tnum">+{plan}</b></div>
               <input type="range" min={1} max={15} value={plan} onChange={(e) => setPlan(+e.target.value)} className="mt-2 w-full accent-[var(--accent)]" />
-              <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="mt-6 grid grid-cols-2 gap-3">
                 <div className="rounded-lg bg-surface-2 p-4"><div className="text-[11px] text-faint">Hires needed today</div><div className="tnum mt-1 text-[22px] font-medium">{hires(false)}</div></div>
                 <div className="rounded-lg border border-accent/30 bg-accent/5 p-4"><div className="text-[11px] text-accent">With VIKST OS</div><div className="tnum mt-1 text-[22px] font-medium">{hires(true)}</div></div>
               </div>

@@ -17,7 +17,7 @@ export default function Clients() {
         sub={isOwner ? 'All VIKST clients with their team, results and competitors.' : 'The clients you are assigned to.'}
         right={isOwner && <Button variant="primary" onClick={() => setOpen(true)}><Plus size={14} /> Add client</Button>}
       />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         {myClients.map((c) => {
           const team = users.filter((u) => u.role !== 'owner' && u.clients.includes(c.id))
           const comps = competitors.filter((x) => x.client === c.id)
@@ -40,7 +40,7 @@ export default function Clients() {
                   <div><div className="text-faint">Revenue / mo</div><div className="tnum mt-0.5 text-sm font-medium">{Math.round(c.revenue / 1000)}k</div></div>
                   <div><div className="text-faint">Competitors</div><div className="tnum mt-0.5 text-sm font-medium">{comps.length}</div></div>
                 </div>
-                <div className="mt-4 flex items-center gap-2 border-t border-line pt-3">
+                <div className="mt-6 flex items-center gap-2 border-t border-line pt-3">
                   <div className="flex -space-x-1.5">{team.slice(0, 6).map((u) => <div key={u.id} className="rounded-full ring-2 ring-surface"><Avatar name={u.name} size={22} /></div>)}</div>
                   <span className="text-[11px] text-faint">{team.length} people on this account</span>
                 </div>

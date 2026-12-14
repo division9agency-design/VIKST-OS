@@ -28,9 +28,9 @@ function useLiveFeed(filter?: (t: string) => boolean) {
 
 function Greeting({ sub }: { name?: string; sub: string }) {
   return (
-    <div className="mb-6">
-      <h1 className="text-[22px] font-medium tracking-tight">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
-      <p className="mt-1 text-sm text-muted">{sub}</p>
+    <div className="mb-10">
+      <h1 className="text-[26px] font-medium tracking-tight">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
+      <p className="mt-2 text-[15px] text-muted">{sub}</p>
     </div>
   )
 }
@@ -53,14 +53,14 @@ function OwnerDashboard() {
     <div>
       <Greeting name="Viktor" sub="How the business is doing, and what needs you today." />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
         <Stat label="Agency revenue / mo" value={`AED ${Math.round(revenue / 1000)}k`} delta="+14%" hint="retainers + % of spend" />
         <Stat label="Gross margin" value="41%" delta="+9 pts" />
         <Stat label="Team capacity used" value="55%" hint="room for ~4 more clients" />
         <Stat label="Avg. client health" value="80" delta="+4" hint="out of 100" />
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-6 grid gap-6 xl:grid-cols-3">
       <Card className="xl:col-span-2">
         <CardHeader title="Client portfolio" sub="Health is calculated daily by Account Pulse" right={<Link to="/clients" className="text-xs text-muted hover:text-fg">All clients →</Link>} />
         <div className="overflow-x-auto">
@@ -106,7 +106,7 @@ function OwnerDashboard() {
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Card>
           <CardHeader title="Team load" sub={`${team.length} people · ${openTasks} open tasks`} right={<Link to="/capacity" className="text-xs text-muted hover:text-fg">Capacity →</Link>} />
           <div className="space-y-2.5 p-5">
@@ -147,18 +147,18 @@ function EmployeeDashboard() {
   const mine = tasks.filter((t) => t.assignee === me!.id)
   const open = mine.filter((t) => t.status !== 'done')
   const roleLayers: Record<string, string[]> = { creative_lead: ['photo', 'video'], designer: ['photo'], video_editor: ['video'], media_buyer: ['launch', 'media'], strategist: ['strategy'], account_manager: ['reporting'], community: ['support'] }
-  const myAgents = agents.filter((a) => a.supervisor === me!.role || a.layers.some((l) => roleLayers[me!.role]?.includes(l))).slice(0, 6)
+  const myAgents = agents.filter((a) => a.status !== 'off').filter((a) => a.supervisor === me!.role || a.layers.some((l) => roleLayers[me!.role]?.includes(l))).slice(0, 6)
   const quick = (['creative', 'video', 'strategy', 'launch', 'optimize', 'support', 'reports'] as ModuleId[]).filter(can)
   const labels: Partial<Record<ModuleId, string>> = { creative: 'Open Creative Engine', video: 'Open Video Studio', strategy: 'Write a brief', launch: 'Launch a campaign', optimize: 'Review recommendations', support: 'Open inbox', reports: 'Prepare reports' }
 
   return (
     <div>
       <Greeting name={me!.name} sub={`${roleLabel(me!.role)} · ${myClients.length} client${myClients.length === 1 ? '' : 's'} · ${open.length} open task${open.length === 1 ? '' : 's'}`} />
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
         {kpis.map((k) => <Stat key={k.label} label={k.label} value={k.value} delta={k.delta} hint={k.hint} />)}
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Card>
           <CardHeader title="My tasks" sub="Created by you, your lead, a client or an agent" right={<Link to="/tasks" className="text-xs text-muted hover:text-fg">Board →</Link>} />
           <div className="divide-y divide-line">
@@ -185,7 +185,7 @@ function EmployeeDashboard() {
           </div>
         </Card>
 
-        <div className="space-y-4">
+        <div className="space-y-6">
           <Card>
             <CardHeader title="Your agents" sub="They prepare the work, you check and approve" />
             <div className="divide-y divide-line">

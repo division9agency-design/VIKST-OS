@@ -49,7 +49,7 @@ export default function Tasks() {
         <span className="text-xs text-faint">Drag cards between columns</span>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         {cols.map((col) => {
           const items = visible.filter((t) => t.status === col.id)
           return (

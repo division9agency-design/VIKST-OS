@@ -95,7 +95,7 @@ export default function CreativeStudio() {
         sub="Pick products and headlines, choose the output, and generate. Brand QA checks every creative; approved batches go to the Launch Center."
       />
 
-      <div className="sticky top-0 z-20 -mx-1 mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius)] border border-line bg-surface/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-0 z-20 mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius)] border border-line bg-surface/95 px-4 py-3 backdrop-blur">
         <div className="flex items-center gap-2 text-[13px]"><span className="h-5 w-5 rounded" style={{ background: brand.colors.bg, boxShadow: `inset 0 0 0 1px ${brand.colors.accent}66` }} /><b className="font-medium">{brand.name}</b></div>
         <div className="tnum flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
           {[[products.length, 'product'], [heads.length, 'headline'], [formats.length, 'format'], [langs.length, 'language']].map(([n, l], i) => (
@@ -112,8 +112,8 @@ export default function CreativeStudio() {
       {brief && brief.client === brand.id && (
         <div className="mb-4 rounded-[var(--radius)] border border-line bg-surface-2 px-4 py-3 text-[13px] text-muted">Working from the brief <b className="font-medium text-fg">{brief.angle}</b>. Its headlines are added to the library and selected.</div>
       )}
-      <div className="grid gap-4 xl:grid-cols-[360px_1fr]">
-        <div className="space-y-4">
+      <div className="grid gap-6 xl:grid-cols-[360px_1fr]">
+        <div className="space-y-6">
           <Card>
             <CardHeader title="1. Products" sub="From the client's Shopify" icon={<ShoppingBag size={16} />} right={<Badge tone="success">{brand.products.length} synced</Badge>} />
             <div className="space-y-2 p-4">
@@ -191,7 +191,7 @@ export default function CreativeStudio() {
           {phase === 'setup' && (
             <div>
               <CardHeader title="Preview" sub="How the first creatives will look with the brand kit" />
-              <div className="grid grid-cols-2 gap-4 p-6 md:grid-cols-3">
+              <div className="grid grid-cols-2 gap-6 p-6 md:grid-cols-3">
                 <CreativeTile brand={brand} productIdx={products[0]} headlineIdx={heads[0]} format="4:5" showPrice={showPrice} />
                 <CreativeTile brand={brand} productIdx={products[0]} headlineIdx={heads[1] ?? heads[0]} format="4:5" lang="ar" variant={1} showPrice={showPrice} />
                 <CreativeTile brand={brand} productIdx={products[0]} headlineIdx={heads[0]} format="4:5" variant={2} showPrice={showPrice} />
@@ -224,7 +224,7 @@ export default function CreativeStudio() {
                 sub={`Showing first ${creatives.length}. ${creatives.filter((c) => c.qa === 'review').length} flagged by Brand QA.`}
                 right={<Tabs value={filter} onChange={setFilter} tabs={[{ id: 'all', label: 'All' }, { id: 'pass', label: 'Passed' }, { id: 'review', label: 'Check' }]} />}
               />
-              <div ref={grid} className="grid grid-cols-2 items-start gap-4 p-5 md:grid-cols-3 2xl:grid-cols-4">
+              <div ref={grid} className="grid grid-cols-2 items-start gap-6 p-5 md:grid-cols-3 2xl:grid-cols-4">
                 {shown.map((c, i) => (
                   <motion.div key={i + filter} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.04 }} className="group">
                     <div data-export><CreativeTile brand={brand} productIdx={c.p} headlineIdx={c.h} format={c.f} lang={c.l} variant={c.v} showPrice={showPrice} /></div>

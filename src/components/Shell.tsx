@@ -34,7 +34,7 @@ export const nav: Group[] = [
   { group: 'Business', items: [
     { to: '/capacity', label: 'Capacity', icon: Gauge, module: 'capacity' },
     { to: '/access', label: 'Team & Access', icon: ShieldCheck, module: 'access' },
-    { to: '/agents', label: 'Automations', icon: Bot, module: 'agents' },
+    { to: '/agents', label: 'AI team', icon: Bot, module: 'agents' },
   ] },
 ]
 const allItems = nav.flatMap((g) => g.items)
@@ -237,7 +237,7 @@ export function Shell() {
           <UserMenu />
         </header>
         <main id="main" className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-[1400px] p-4 lg:p-8">
+          <div className="mx-auto max-w-[1320px] px-5 py-8 lg:px-12 lg:py-12">
             <Outlet />
           </div>
         </main>

@@ -15,7 +15,7 @@ export function Card({ children, className, glow }: { children: ReactNode; class
 
 export function CardHeader({ title, sub, right, icon }: { title: ReactNode; sub?: ReactNode; right?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+    <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
       <div className="flex items-start gap-3">
         {icon && <div className="mt-0.5 text-muted">{icon}</div>}
         <div>
@@ -93,10 +93,10 @@ export function Stat({ label, value, delta, hint, icon, goodWhenDown, vs = 'vs l
 
 export function PageHeader({ title, sub, right }: { title: string; sub?: string; right?: ReactNode; eyebrow?: string }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
       <div>
-        <h1 className="text-[22px] font-medium tracking-tight">{title}</h1>
-        {sub && <p className="mt-1 max-w-2xl text-sm text-muted">{tidy(sub)}</p>}
+        <h1 className="text-[26px] font-medium tracking-tight">{title}</h1>
+        {sub && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">{tidy(sub)}</p>}
       </div>
       {right && <div className="flex items-center gap-2">{right}</div>}
     </div>

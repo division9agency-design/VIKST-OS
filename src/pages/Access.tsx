@@ -111,7 +111,7 @@ export default function Access() {
       )}
 
       {tab === 'security' && (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-6 xl:grid-cols-2">
           <Card>
             <CardHeader title="Security policy" icon={<ShieldCheck size={15} />} />
             <div className="divide-y divide-line text-[13px]">

@@ -102,7 +102,7 @@ export default function Launch() {
       {step === 0 && (
         <Card>
           <CardHeader title="Approved creatives" sub={`${selected.length} selected from Creative Engine and Video Studio`} right={<Button variant="primary" onClick={() => setStep(1)}>Continue</Button>} />
-          <div className="grid grid-cols-3 gap-4 p-5 md:grid-cols-4 xl:grid-cols-8">
+          <div className="grid grid-cols-3 gap-6 p-5 md:grid-cols-4 xl:grid-cols-8">
             {Array.from({ length: 8 }).map((_, i) => (
               <button key={i} onClick={() => setSelected((s) => (s.includes(i) ? s.filter((x) => x !== i) : [...s, i]))} className={cx('relative rounded-lg p-0.5 transition cursor-pointer', selected.includes(i) ? 'ring-2 ring-accent' : 'opacity-50')}>
                 <CreativeTile brand={brand} productIdx={i % 3} headlineIdx={i % 3} format={formats[i % 3]} variant={i} lang={i % 4 === 3 ? 'ar' : 'en'} />
@@ -114,7 +114,7 @@ export default function Launch() {
       )}
 
       {step === 1 && (
-        <div className="grid gap-4 xl:grid-cols-3">
+        <div className="grid gap-6 xl:grid-cols-3">
           <Card className="xl:col-span-2">
             <CardHeader title="Campaign setup" sub="Pre-filled by Launch Agent from the brief and your playbook" right={<Button variant="primary" disabled={!targets.length} onClick={() => setStep(2)}>Run pre-flight</Button>} />
             <div className="space-y-5 p-5">
@@ -152,7 +152,7 @@ export default function Launch() {
               </div>
             </div>
           </Card>
-          <div className="space-y-4">
+          <div className="space-y-6">
           <Card>
             <CardHeader title="Destination" sub="Ads can only go to these accounts" icon={<Lock size={14} />} right={<Link to={`/clients/${brand.id}`} className="text-[11px] text-muted hover:text-fg">Manage</Link>} />
             <div className="divide-y divide-line">
@@ -168,7 +168,7 @@ export default function Launch() {
           </Card>
           <Card className="p-5">
             <div className="text-sm font-medium">Summary</div>
-            <div className="mt-4 space-y-3 text-sm">
+            <div className="mt-6 space-y-3 text-sm">
               {[['Client', brand.name], ['Creatives', `${selected.length} ads`], ['Platforms', platforms.join(', ') || '-'], ['Objective', 'Purchases'], ['Daily budget', `AED ${budget.toLocaleString()}`], ['Est. monthly', `AED ${(budget * 30).toLocaleString()}`], ['UTMs', 'utm_source={platform}&utm_campaign={name}']].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4"><span className="text-muted">{k}</span><span className="text-right">{v}</span></div>
               ))}

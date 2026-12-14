@@ -74,8 +74,8 @@ export default function Strategy() {
         sub="Competitor Radar watches the ad libraries 24/7. The Angle Bank turns that into ideas for each client, and the Brief Writer turns an idea into a full brief in seconds."
       />
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_1.2fr]">
-        <div className="space-y-4">
+      <div className="grid gap-6 xl:grid-cols-[1fr_1.2fr]">
+        <div className="space-y-6">
           <Card>
             <CardHeader title="Competitor Radar" sub="Long-running ads = proven angles" icon={<Radar size={16} />} right={<Button size="sm" onClick={scan} disabled={scanning}><Radar size={13} /> {scanning ? 'Scanning…' : 'Scan now'}</Button>} />
             {scanning && <div className="px-5 pt-3"><Progress value={scanP} /></div>}

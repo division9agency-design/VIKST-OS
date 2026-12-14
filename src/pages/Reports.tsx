@@ -77,7 +77,7 @@ export default function Reports() {
               </ResponsiveContainer>
             </div>
           </div>
-          <div className="space-y-5">
+          <div className="space-y-8">
             <div>
               <div className="mb-3 text-sm font-medium">Top ads this week</div>
               <div className="grid grid-cols-3 gap-3">

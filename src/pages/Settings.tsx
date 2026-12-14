@@ -14,7 +14,7 @@ export default function Settings() {
   return (
     <div>
       <PageHeader title="Settings" sub={`${me!.name} · ${roleLabel(me!.role)}`} />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader title="Appearance" />
           <div className="grid grid-cols-2 gap-3 p-5">
