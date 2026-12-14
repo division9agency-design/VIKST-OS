@@ -1,12 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import {
-  brands as seedBrands, defaultPermissions, seedCompetitors, seedTasks, seedUsers,
+  brands as seedBrands, defaultPermissions, setBrandRegistry, seedCompetitors, seedTasks, seedUsers,
   type Brand, type Competitor, type ModuleId, type RoleId, type Task, type User,
 } from '../data/mock'
+import { seedCampaigns, type AdStatus, type Campaign } from '../data/campaigns'
 import { emptyClientConnections, seedClientConnections, seedUserConnections, type ClientConnections, type PersonalTool } from '../data/connections'
 
 export type Theme = 'dark' | 'light'
+
+export type PortalItem = { id: string; client: string; kind: 'batch' | 'report'; title: string; status: 'waiting' | 'approved' | 'changes' | 'sent'; batchId?: string; date: string; note?: string }
+export type Brief = { client: string; angle: string; headlines: { en: string; ar: string }[] }
+export type Rule = { id: number; text: string; on: boolean }
 
 export type LaunchBatch = { id: string; client: string; count: number; kind: 'Statics' | 'Videos'; formats: string[]; langs: string[]; from: string; createdBy: string; status: 'ready' | 'launched' }
 
@@ -21,6 +26,10 @@ type Persisted = {
   batches: LaunchBatch[]
   clientConn: Record<string, ClientConnections>
   userConn: Record<string, PersonalTool[]>
+  launched: Campaign[]
+  overrides: Record<string, { status?: AdStatus; budget?: number }>
+  portal: PortalItem[]
+  rules: Rule[]
 }
 
 type Ctx = Persisted & {
@@ -50,6 +59,16 @@ type Ctx = Persisted & {
   setClientConn: (clientId: string, c: ClientConnections) => void
   toggleMyTool: (t: PersonalTool) => void
   myTools: PersonalTool[]
+  campaigns: Campaign[]
+  setStatus: (id: string, status: AdStatus) => void
+  setBudget: (adsetId: string, budget: number) => void
+  launchCampaign: (c: Campaign) => void
+  updateClient: (id: string, patch: Partial<Brand>) => void
+  addPortalItem: (i: Omit<PortalItem, 'id' | 'date'>) => void
+  updatePortalItem: (id: string, patch: Partial<PortalItem>) => void
+  brief: Brief | null
+  setBrief: (b: Brief | null) => void
+  setRules: (r: Rule[]) => void
   audit: { at: string; who: string; what: string }[]
   resetDemo: () => void
 }
@@ -57,8 +76,23 @@ type Ctx = Persisted & {
 const AppCtx = createContext<Ctx>(null as unknown as Ctx)
 export const useApp = () => useContext(AppCtx)
 
-const KEY = 'vikst-os-v3'
-const seed = (): Persisted => ({ users: seedUsers, permissions: defaultPermissions, tasks: seedTasks, competitors: seedCompetitors, clients: seedBrands, batches: [], clientConn: seedClientConnections, userConn: seedUserConnections })
+const KEY = 'vikst-os-v4'
+const seed = (): Persisted => ({ users: seedUsers, permissions: defaultPermissions, tasks: seedTasks, competitors: seedCompetitors, clients: seedBrands, batches: [], clientConn: seedClientConnections, userConn: seedUserConnections, launched: [], overrides: {},
+  portal: [
+    { id: 'p1', client: 'oud-amber', kind: 'report', title: 'Weekly report · 1–7 Dec', status: 'sent', date: '8 Dec' },
+    { id: 'p2', client: 'sahra-skin', kind: 'report', title: 'Weekly report · 1–7 Dec', status: 'sent', date: '8 Dec' },
+    { id: 'p3', client: 'oud-amber', kind: 'batch', title: '12 statics · Eid gift set · EN + AR', status: 'waiting', date: '13 Dec' },
+    { id: 'p4', client: 'noor-atelier', kind: 'batch', title: '18 statics · Crescent Pendant · EN + AR', status: 'waiting', date: '13 Dec' },
+    { id: 'p5', client: 'zafran-pantry', kind: 'batch', title: '9 statics · Ramadan hamper', status: 'waiting', date: '12 Dec' },
+    { id: 'p6', client: 'bayt-living', kind: 'report', title: 'Weekly report · 1–7 Dec', status: 'sent', date: '8 Dec' },
+  ],
+  rules: [
+    { id: 1, text: 'If CPA > 2x target after AED 500 spend, pause the ad', on: true },
+    { id: 2, text: 'If ROAS > 4 for 3 days and frequency < 2.5, raise ad set budget 20%', on: true },
+    { id: 3, text: 'If frequency > 3.5, ask Creative Engine for new variants', on: true },
+    { id: 4, text: 'If daily spend > 110% of plan, alert the media buyer on WhatsApp', on: false },
+  ],
+})
 const load = (): Persisted => {
   try {
     const raw = localStorage.getItem(KEY)
@@ -73,6 +107,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Persisted>(load)
   const [meId, setMeId] = useState<string | null>(() => sessionStorage.getItem('vikst-user'))
   const [brandId, setBrandId] = useState('oud-amber')
+  const [brief, setBrief] = useState<Brief | null>(null)
+  setBrandRegistry(data.clients)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [hoursBonus, setHoursBonus] = useState(0)
   const [audit, setAudit] = useState<Ctx['audit']>([
@@ -100,6 +136,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const patch = (fn: (d: Persisted) => Persisted) => setData((d) => fn(d))
 
+  const campaigns = useMemo(() => [...data.launched, ...seedCampaigns].map((c) => ({
+    ...c,
+    status: data.overrides[c.id]?.status ?? c.status,
+    adsets: c.adsets.map((s) => ({ ...s, status: data.overrides[s.id]?.status ?? s.status, budget: data.overrides[s.id]?.budget ?? s.budget, ads: s.ads.map((a) => ({ ...a, status: data.overrides[a.id]?.status ?? a.status })) })),
+  })), [data.launched, data.overrides])
+
   const value: Ctx = {
     ...data,
     theme, setTheme,
@@ -121,11 +163,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     addClient: (name, category) => {
       const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
       const initials = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
-      patch((d) => ({ ...d, clients: [...d.clients, { id, name, category, city: 'Dubai', initials, colors: { bg: '#1b1d22', fg: '#f1f2f4', accent: '#8aa2ff' }, roas: 0, spend: 0, revenue: 0, status: 'Testing', products: seedBrands[0].products, headlines: seedBrands[0].headlines, lead: me?.name ?? '' }] }))
+      patch((d) => ({ ...d, clients: [...d.clients, { id, name, category, city: 'Dubai', initials, colors: { bg: '#1f2226', fg: '#f3f1ec', accent: '#c9a46a' }, roas: 0, spend: 0, revenue: 0, status: 'Testing', products: [{ name: 'Hero product', price: 199, shape: 'box' }], headlines: [{ en: `Meet ${name}`, ar: `تعرّف على ${name}` }], lead: me?.name ?? '' }] }))
       log(`Added client ${name}`)
     },
     addBatch: (b) => patch((d) => ({ ...d, batches: [{ ...b, id: 'b' + Date.now(), status: 'ready' }, ...d.batches] })),
     updateBatch: (id, p) => patch((d) => ({ ...d, batches: d.batches.map((b) => (b.id === id ? { ...b, ...p } : b)) })),
+    campaigns,
+    setStatus: (id, status) => { patch((d) => ({ ...d, overrides: { ...d.overrides, [id]: { ...d.overrides[id], status } } })); log(`${status === 'Paused' ? 'Paused' : 'Activated'} ${id}`) },
+    setBudget: (id, budget) => { patch((d) => ({ ...d, overrides: { ...d.overrides, [id]: { ...d.overrides[id], budget } } })); log(`Changed budget to AED ${budget}/day`) },
+    launchCampaign: (c) => patch((d) => ({ ...d, launched: [c, ...d.launched] })),
+    updateClient: (id, p) => patch((d) => ({ ...d, clients: d.clients.map((c) => (c.id === id ? { ...c, ...p } : c)) })),
+    addPortalItem: (i) => patch((d) => ({ ...d, portal: [{ ...i, id: 'p' + Date.now(), date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }, ...d.portal] })),
+    updatePortalItem: (id, p) => patch((d) => ({ ...d, portal: d.portal.map((x) => (x.id === id ? { ...x, ...p } : x)) })),
+    brief, setBrief,
+    setRules: (rules) => patch((d) => ({ ...d, rules })),
     connFor: (id) => data.clientConn[id] ?? emptyClientConnections(),
     setClientConn: (id, c) => patch((d) => ({ ...d, clientConn: { ...d.clientConn, [id]: c } })),
     myTools: (me && data.userConn[me.id]) || [],

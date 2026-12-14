@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ArrowLeft, Bot, Eye, Plus, Radar } from 'lucide-react'
-import { ads, agents, angles, roleLabel } from '../data/mock'
+import { agents, angles, roleLabel } from '../data/mock'
+import { adMetrics } from '../data/campaigns'
 import { useApp } from '../components/AppState'
 import { Avatar, Badge, BrandMark, Button, Card, CardHeader, Field, LiveDot, Modal, Sparkline, Stat, Tabs, cx, inputCls } from '../components/ui'
 import { CreativeTile } from '../components/CreativeTile'
@@ -13,7 +14,7 @@ type Tab = 'overview' | 'team' | 'connections' | 'competitors' | 'ads'
 export default function ClientDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { myClients, users, competitors, addCompetitor, tasks, setBrandId, can, toast, connFor } = useApp()
+  const { myClients, users, competitors, addCompetitor, tasks, setBrandId, can, toast, connFor, campaigns } = useApp()
   const c = myClients.find((x) => x.id === id)
   const [tab, setTab] = useState<Tab>('overview')
   const [open, setOpen] = useState(false)
@@ -24,7 +25,7 @@ export default function ClientDetail() {
   const comps = competitors.filter((x) => x.client === c.id)
   const metaAcc = connFor(c.id).ads.find((a) => a.status !== 'not_connected')
   const team = users.filter((u) => u.role !== 'owner' && u.clients.includes(c.id))
-  const clientAds = ads.filter((a) => a.brand === c.id)
+  const clientAds = campaigns.filter((x) => x.client === c.id).flatMap((x) => x.adsets.flatMap((s) => s.ads.map((a) => ({ ...a, platform: x.platform, m: adMetrics(a, 7), trend: Array.from({ length: 7 }, (_, i) => { const d = a.daily[a.daily.length - 7 + i]; return d.spend ? d.revenue / d.spend : 0 }) })))).sort((x, y) => y.m.spend - x.m.spend)
   const clientTasks = tasks.filter((t) => t.client === c.id && t.status !== 'done')
   const ownSov = Math.max(8, 100 - comps.reduce((s, x) => s + x.sov, 0) - 20)
   const sovData = [{ name: c.name, sov: ownSov, own: 1 }, ...comps.map((x) => ({ name: x.name, sov: x.sov, own: 0 }))]
@@ -158,7 +159,7 @@ export default function ClientDetail() {
 
       {tab === 'ads' && (
         <Card>
-          <CardHeader title="Live ads" sub="Last 7 days" />
+          <CardHeader title={`Ads (${clientAds.length})`} sub="Last 7 days, all platforms" />
           <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
               <thead><tr className="border-b border-line text-left text-xs text-faint">{['Ad', 'Platform', 'Status', 'Spend', 'ROAS', 'CPA', 'Freq.', 'Trend'].map((h) => <th key={h} className="px-4 py-2.5 font-medium">{h}</th>)}</tr></thead>
@@ -167,12 +168,12 @@ export default function ClientDetail() {
                   <tr key={a.id} className="border-b border-line last:border-0">
                     <td className="px-4 py-3 font-mono text-[12px]">{a.name}</td>
                     <td className="px-4 py-3 text-muted">{a.platform}</td>
-                    <td className="px-4 py-3"><Badge tone={a.status === 'Active' ? 'success' : 'neutral'}>{a.status}</Badge></td>
-                    <td className="tnum px-4 py-3">AED {a.spend.toLocaleString()}</td>
-                    <td className={cx('tnum px-4 py-3 font-medium', a.roas >= 3 ? 'text-success' : a.roas < 2 ? 'text-danger' : '')}>{a.roas}x</td>
-                    <td className="tnum px-4 py-3">AED {a.cpa}</td>
-                    <td className="tnum px-4 py-3">{a.freq}</td>
-                    <td className="px-4 py-3"><Sparkline data={a.trend} color={a.roas >= 3 ? 'var(--success)' : 'var(--danger)'} /></td>
+                    <td className="px-4 py-3"><Badge tone={a.status === 'Active' ? 'success' : a.status === 'Learning' ? 'accent' : 'neutral'}>{a.status}</Badge></td>
+                    <td className="tnum px-4 py-3">AED {Math.round(a.m.spend).toLocaleString()}</td>
+                    <td className={cx('tnum px-4 py-3', a.m.roas >= 3 ? 'text-success' : a.m.roas < 2 ? 'text-danger' : '')}>{a.m.roas.toFixed(2)}x</td>
+                    <td className="tnum px-4 py-3">{a.m.purchases ? `AED ${Math.round(a.m.cpa)}` : '-'}</td>
+                    <td className="tnum px-4 py-3">{a.m.freq.toFixed(2)}</td>
+                    <td className="px-4 py-3"><Sparkline data={a.trend} color={a.m.roas >= 3 ? 'var(--success)' : 'var(--danger)'} /></td>
                   </tr>
                 ))}
               </tbody>

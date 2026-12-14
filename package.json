@@ -11,6 +11,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "html-to-image": "^1.11.13",
+    "jszip": "^3.10.2",
     "lucide-react": "^1.91.0",
     "motion": "^15.0.2",
     "react": "^19.3.1",

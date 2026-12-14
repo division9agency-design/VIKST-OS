@@ -5,20 +5,23 @@ import { useApp } from '../components/AppState'
 import { Badge, BrandMark, Button, Card, CardHeader, PageHeader, Stat, Tabs, cx, useTypewriter } from '../components/ui'
 
 export default function Support() {
-  const { toast, addHours } = useApp()
-  const [items, setItems] = useState(tickets)
-  const [sel, setSel] = useState(tickets[1].id)
+  const { toast, addHours, myClients } = useApp()
+  const [items, setItems] = useState(() => tickets.filter((x) => myClients.some((c) => c.id === x.brand)))
+  const [edits, setEdits] = useState<Record<string, string>>({})
+  const [editing, setEditing] = useState(false)
+  const [sel, setSel] = useState('t2')
   const [tab, setTab] = useState<'all' | 'approval' | 'escalated'>('all')
   const t = items.find((x) => x.id === sel) ?? items[0]
   const b = brandById(t.brand)
-  const draft = t.lang === 'ar' && t.replyAr ? t.replyAr : t.reply
+  const draft = edits[t.id] ?? (t.lang === 'ar' && t.replyAr ? t.replyAr : t.reply)
   const typed = useTypewriter(draft, 10, true)
 
   const list = items.filter((x) => tab === 'all' || (tab === 'approval' ? x.status === 'Needs approval' : x.status === 'Escalated'))
   const send = () => {
     setItems((xs) => xs.map((x) => (x.id === t.id ? { ...x, status: 'Sent' } : x)))
     addHours(0.25)
-    toast('Reply sent (demo)')
+    setEditing(false)
+    toast(`Reply sent to ${t.customer} on ${t.channel}`)
   }
   const SentIcon = t.sentiment === 'positive' ? Smile : t.sentiment === 'negative' ? Frown : Meh
 
@@ -41,7 +44,7 @@ export default function Support() {
           <CardHeader title="Inbox" right={<Tabs value={tab} onChange={setTab} tabs={[{ id: 'all', label: 'All' }, { id: 'approval', label: 'Approve' }, { id: 'escalated', label: 'Escalated' }]} />} />
           <div className="divide-y divide-line">
             {list.map((x) => (
-              <button key={x.id} onClick={() => setSel(x.id)} className={cx('flex w-full gap-3 px-4 py-3 text-left cursor-pointer', sel === x.id ? 'bg-surface-2' : 'hover:bg-surface-2/60')}>
+              <button key={x.id} onClick={() => { setSel(x.id); setEditing(false) }} className={cx('flex w-full gap-3 px-4 py-3 text-left cursor-pointer', sel === x.id ? 'bg-surface-2' : 'hover:bg-surface-2/60')}>
                 <BrandMark brand={brandById(x.brand)} size={28} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 text-[13px]"><b>{x.customer}</b><span className="text-[11px] text-faint">{x.channel}</span></div>
@@ -67,13 +70,15 @@ export default function Support() {
             )}
             <div className="ml-auto max-w-md rounded-2xl rounded-tr-sm border border-accent/30 bg-accent/10 p-4">
               <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-accent">Draft in brand voice</div>
-              <div className={cx('text-sm', t.lang === 'ar' && t.replyAr && 'font-arabic')} dir={t.lang === 'ar' && t.replyAr ? 'rtl' : 'ltr'}>{typed}</div>
+              {editing
+                ? <textarea autoFocus value={draft} onChange={(e) => setEdits({ ...edits, [t.id]: e.target.value })} dir={t.lang === 'ar' && t.replyAr ? 'rtl' : 'ltr'} className={cx('h-28 w-full resize-none rounded-md border border-line bg-surface p-2 text-sm outline-none focus:border-line-strong', t.lang === 'ar' && t.replyAr && 'font-arabic')} />
+                : <div className={cx('text-sm', t.lang === 'ar' && t.replyAr && 'font-arabic')} dir={t.lang === 'ar' && t.replyAr ? 'rtl' : 'ltr'}>{edits[t.id] ?? typed}</div>}
               {t.lang === 'ar' && t.replyAr && <div className="mt-2 border-t border-accent/20 pt-2 text-xs text-muted">{t.reply}</div>}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 border-t border-line p-4">
             <Button variant="primary" onClick={send} disabled={t.status === 'Sent' || t.status === 'Auto-sent'}><Send size={14} /> {t.status === 'Auto-sent' || t.status === 'Sent' ? 'Sent' : 'Approve & send'}</Button>
-            <Button variant="ghost" onClick={() => toast('Opened editor')}>Edit</Button>
+            <Button variant="ghost" disabled={t.status === 'Sent' || t.status === 'Auto-sent'} onClick={() => setEditing(!editing)}>{editing ? 'Done editing' : 'Edit reply'}</Button>
             <span className="ml-auto text-[11px] text-faint">Knowledge: product catalogue, shipping policy, FAQ per brand</span>
           </div>
         </Card>

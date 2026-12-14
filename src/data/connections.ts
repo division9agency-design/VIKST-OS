@@ -65,6 +65,39 @@ export const seedClientConnections: Record<string, ClientConnections> = {
     drive: { folder: '', status: 'not_connected' },
     whatsapp: { group: 'Qahwa House team', status: 'connected' },
   },
+  'noor-atelier': {
+    ads: [
+      acc('Meta', 'act_6120 4471 3398', 'Noor Atelier | UAE | AED', 'Noor Atelier · @nooratelier', 'Noor Pixel · nooratelier.ae'),
+      acc('Snapchat', '9a44-12be-snap', 'Noor Atelier Snap', 'nooratelier', 'Noor Snap Pixel'),
+    ],
+    shopify: { store: 'nooratelier.myshopify.com', status: 'connected' },
+    drive: { folder: 'Clients / Noor Atelier', status: 'connected' },
+    whatsapp: { group: 'Noor x VIKST', status: 'connected' },
+  },
+  'bayt-living': {
+    ads: [acc('Meta', 'act_7731 0285 6640', 'Bayt Living | UAE | AED', 'Bayt Living · @baytliving', 'Bayt Pixel · baytliving.ae')],
+    shopify: { store: 'baytliving.myshopify.com', status: 'connected' },
+    drive: { folder: 'Clients / Bayt Living', status: 'connected' },
+    whatsapp: { group: 'Bayt Living team', status: 'connected' },
+  },
+  'marsa-swim': {
+    ads: [
+      acc('Meta', 'act_8045 3317 2209', 'Marsa Swim | GCC | AED', 'Marsa Swim · @marsaswim', 'Marsa Pixel · marsaswim.com'),
+      acc('TikTok', '7318 5520 9064', 'Marsa Swim TikTok', '@marsaswim', 'Marsa TikTok Pixel'),
+    ],
+    shopify: { store: 'marsaswim.myshopify.com', status: 'connected' },
+    drive: { folder: 'Clients / Marsa Swim', status: 'connected' },
+    whatsapp: { group: 'Marsa x VIKST', status: 'connected' },
+  },
+  'zafran-pantry': {
+    ads: [
+      acc('Meta', 'act_9902 6618 4415', 'Zafran Pantry | UAE | AED', 'Zafran Pantry · @zafranpantry', 'Zafran Pixel · zafranpantry.ae'),
+      acc('Snapchat', '3c71-80d2-snap', 'Zafran Snap', 'zafranpantry', 'Zafran Snap Pixel'),
+    ],
+    shopify: { store: 'zafranpantry.myshopify.com', status: 'connected' },
+    drive: { folder: 'Clients / Zafran Pantry', status: 'connected' },
+    whatsapp: { group: 'Zafran orders', status: 'connected' },
+  },
 }
 
 export const emptyClientConnections = (): ClientConnections => ({

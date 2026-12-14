@@ -37,10 +37,11 @@ Deadline: 5 working days · Owner: Creative team`
 }
 
 export default function Strategy() {
-  const { brandId, toast, addHours } = useApp()
+  const { brandId, toast, addHours, updateClient, setBrief } = useApp()
   const brand = brandById(brandId)
   const navigate = useNavigate()
-  const list = angles[brandId]
+  const list = angles[brandId] ?? [{ title: 'Problem and solution', reason: 'A safe first angle while Competitor Radar collects data for this new client.', score: 70 }, { title: 'Founder story', reason: 'Builds trust for a new brand in the UAE.', score: 65 }]
+  const [found, setFound] = useState<typeof competitorAds>([])
   const [selected, setSelected] = useState<number | null>(null)
   const [scanning, setScanning] = useState(false)
   const [scanP, setScanP] = useState(100)
@@ -52,10 +53,19 @@ export default function Strategy() {
   const scan = () => {
     setScanning(true); setScanP(0)
     let x = 0
-    const id = setInterval(() => { x += 8; setScanP(x); if (x >= 100) { clearInterval(id); setScanning(false); toast('Radar found 2 new competitor ads') } }, 120)
+    const id = setInterval(() => { x += 8; setScanP(x); if (x >= 100) { clearInterval(id); setScanning(false); setFound((f) => [{ id: 'n' + Date.now(), brand: `New in ${brand.category.toLowerCase()}`, angle: 'Seasonal offer', format: 'Static 4:5', days: 1, hook: `"Gift-ready across the UAE this week"`, category: brandId }, { id: 'm' + Date.now(), brand: `New in ${brand.category.toLowerCase()}`, angle: 'Creator review', format: 'UGC 9:16', days: 2, hook: `"I did not expect this from a local brand"`, category: brandId }, ...f]); toast('Radar found 2 new competitor ads') } }, 120)
   }
 
-  const comps = [...competitorAds.filter((c) => c.category === brandId), ...competitorAds.filter((c) => c.category !== brandId)].slice(0, 5)
+  const sendBrief = () => {
+    if (selected === null) return
+    const angle = list[selected].title
+    const fresh = [{ en: angle, ar: '' }, { en: `${angle}. Try ${brand.products[0].name}`, ar: '' }].filter((h) => !brand.headlines.some((x) => x.en === h.en))
+    const headlines = [...fresh, ...brand.headlines]
+    updateClient(brand.id, { headlines })
+    setBrief({ client: brand.id, angle, headlines: headlines.slice(0, 2) })
+    toast(`Brief "${angle}" sent`)
+  }
+  const comps = [...found, ...competitorAds.filter((c) => c.category === brandId), ...competitorAds.filter((c) => c.category !== brandId)].slice(0, 6)
 
   return (
     <div>
@@ -112,8 +122,8 @@ export default function Strategy() {
             <>
               <pre className="flex-1 whitespace-pre-wrap p-5 font-sans text-[13px] leading-relaxed text-fg">{typed}<span className="text-faint">▍</span></pre>
               <div className="flex flex-wrap gap-2 border-t border-line p-4">
-                <Button variant="primary" onClick={() => { toast('Brief sent to Creative Engine'); navigate('/creative') }}><Image size={15} /> Send to Creative Engine</Button>
-                <Button onClick={() => { toast('Brief sent to Video Studio'); navigate('/video') }}><Film size={15} /> Send to Video Studio</Button>
+                <Button variant="primary" onClick={() => { sendBrief(); navigate('/creative') }}><Image size={15} /> Send to Creative Engine</Button>
+                <Button onClick={() => { sendBrief(); navigate('/video') }}><Film size={15} /> Send to Video Studio</Button>
                 <Button variant="ghost" onClick={() => toast('Brief + shotlist sent to 2 creators via WhatsApp')}><Send size={15} /> Send to creators</Button>
               </div>
             </>

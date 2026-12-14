@@ -145,3 +145,9 @@ body {
 
 /* VIKST logo is black on transparent: flip it in dark mode */
 [data-theme="dark"] .logo-img { filter: invert(1) brightness(0.92); }
+
+/* Print: only the page content, used for "Export PDF" on reports */
+@media print {
+  aside, header, .no-print { display: none !important; }
+  html, body, #root, main { height: auto !important; overflow: visible !important; background: #fff !important; }
+}

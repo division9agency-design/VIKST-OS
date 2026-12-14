@@ -1,17 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { AlertTriangle, Check, CheckCircle2, Download, FolderUp, Image, Languages, RefreshCw, ShieldCheck, ShoppingBag, Play } from 'lucide-react'
-import { brandById } from '../data/mock'
+import { AlertTriangle, Check, CheckCircle2, Download, FolderUp, Image, Languages, RefreshCw, ShieldCheck, ShoppingBag, Play, ImagePlus, Plus } from 'lucide-react'
+import { angles, brandById } from '../data/mock'
+import { exportCreatives, readImage, slug } from '../lib/files'
 import { useApp } from '../components/AppState'
-import { Badge, Button, Card, CardHeader, Chip, PageHeader, Progress, Tabs, Toggle, cx } from '../components/ui'
+import { Badge, Button, Card, CardHeader, Chip, Field, Modal, PageHeader, Progress, Tabs, Toggle, cx, inputCls } from '../components/ui'
 import { CreativeTile, ProductShape, type Format } from '../components/CreativeTile'
 
 type Phase = 'setup' | 'generating' | 'done'
-const aiSuggestions = ['Lasts from 8am to midnight', 'The scent Dubai is talking about', 'Gift-ready in 24h across the UAE']
 
 export default function CreativeStudio() {
-  const { brandId, toast, addHours, addBatch, me, can } = useApp()
+  const { brandId, toast, addHours, addBatch, me, can, updateClient, addPortalItem, connFor, brief } = useApp()
   const navigate = useNavigate()
   const [sent, setSent] = useState(false)
   const brand = brandById(brandId)
@@ -26,8 +26,39 @@ export default function CreativeStudio() {
   const [progress, setProgress] = useState(0)
   const [filter, setFilter] = useState<'all' | 'pass' | 'review'>('all')
   const [aiOpen, setAiOpen] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
+  const [np, setNp] = useState({ name: '', price: '', photo: '' })
+  const [exporting, setExporting] = useState<number | null>(null)
+  const [shared, setShared] = useState(false)
+  const grid = useRef<HTMLDivElement>(null)
+  const suggestions = (angles[brandId] ?? []).map((a) => a.title).filter((t) => !brand.headlines.some((h) => h.en === t))
 
-  useEffect(() => { setPhase('setup'); setProducts([0]); setHeads([0, 1]) }, [brandId])
+  const uploadPhoto = async (i: number, f?: File) => {
+    if (!f) return
+    try {
+      const photo = await readImage(f)
+      updateClient(brand.id, { products: brand.products.map((p, j) => (j === i ? { ...p, photo } : p)) })
+      toast(`Photo added to ${brand.products[i].name}`)
+    } catch { toast('That file is not an image') }
+  }
+  const addProduct = () => {
+    if (!np.name.trim()) return toast('Give the product a name')
+    updateClient(brand.id, { products: [...brand.products, { name: np.name.trim(), price: +np.price || 0, shape: 'box', photo: np.photo || undefined }] })
+    setProducts([...products, brand.products.length])
+    setAddOpen(false); setNp({ name: '', price: '', photo: '' })
+    toast('Product added')
+  }
+  const downloadZip = async () => {
+    const nodes = Array.from(grid.current?.querySelectorAll<HTMLElement>('[data-export]') ?? [])
+    const list = shown.slice(0, nodes.length)
+    const names = list.map((c, i) => `${String(i + 1).padStart(2, '0')}_${slug(brand.products[c.p % brand.products.length].name)}_${c.f.replace(':', 'x')}_${c.l}`)
+    const manifest = [['file', 'product', 'headline', 'format', 'language', 'brand_qa'], ...list.map((c, i) => [names[i] + '.png', brand.products[c.p % brand.products.length].name, c.l === 'ar' ? brand.headlines[c.h].ar || brand.headlines[c.h].en : brand.headlines[c.h].en, c.f, c.l.toUpperCase(), c.qa === 'pass' ? 'passed' : c.reason ?? 'check'])]
+    setExporting(0)
+    try { await exportCreatives(nodes, names, `${slug(brand.name)}_creatives.zip`, manifest, setExporting); toast(`${nodes.length} PNG files downloaded`) } catch { toast('Export failed, try again') }
+    setExporting(null)
+  }
+
+  useEffect(() => { setPhase('setup'); setProducts([0]); setHeads(brief && brief.client === brandId ? brief.headlines.map((_, i) => i) : [0, 1]) }, [brandId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = <T,>(arr: T[], v: T, set: (x: T[]) => void) => set(arr.includes(v) ? (arr.length > 1 ? arr.filter((x) => x !== v) : arr) : [...arr, v])
 
@@ -46,7 +77,7 @@ export default function CreativeStudio() {
   }, [products, heads, formats, langs])
 
   const generate = () => {
-    setPhase('generating'); setProgress(0); setSent(false)
+    setPhase('generating'); setProgress(0); setSent(false); setShared(false)
     let x = 0
     const id = setInterval(() => {
       x += 4 + Math.random() * 6
@@ -78,20 +109,28 @@ export default function CreativeStudio() {
         </div>
       </div>
 
+      {brief && brief.client === brand.id && (
+        <div className="mb-4 rounded-[var(--radius)] border border-line bg-surface-2 px-4 py-3 text-[13px] text-muted">Working from the brief <b className="font-medium text-fg">{brief.angle}</b>. Its headlines are added to the library and selected.</div>
+      )}
       <div className="grid gap-4 xl:grid-cols-[360px_1fr]">
         <div className="space-y-4">
           <Card>
-            <CardHeader title="1. Products" sub="From the client's Shopify" icon={<ShoppingBag size={16} />} right={<Badge tone="success">Synced</Badge>} />
+            <CardHeader title="1. Products" sub="From the client's Shopify" icon={<ShoppingBag size={16} />} right={<Badge tone="success">{brand.products.length} synced</Badge>} />
             <div className="space-y-2 p-4">
               {brand.products.map((p, i) => (
-                <button key={p.name} onClick={() => toggle(products, i, setProducts)} className={cx('flex w-full items-center gap-3 rounded-lg border p-2 text-left transition cursor-pointer', products.includes(i) ? 'border-accent bg-accent/5' : 'border-line hover:border-line-strong')}>
-                  <div className="h-10 w-10 rounded-md p-1" style={{ background: brand.colors.bg }}>
+                <div key={p.name + i} onClick={() => toggle(products, i, setProducts)} className={cx('flex w-full items-center gap-3 rounded-lg border p-2 text-left transition-colors cursor-pointer', products.includes(i) ? 'border-accent bg-accent/5' : 'border-line hover:border-line-strong')}>
+                  <div className="h-11 w-11 shrink-0 rounded-md p-1" style={{ background: brand.colors.bg }}>
                     <CreativeThumb brand={brand} i={i} />
                   </div>
-                  <div className="flex-1 text-sm">{p.name}<div className="text-xs text-faint">AED {p.price}</div></div>
+                  <div className="min-w-0 flex-1 text-sm">{p.name}<div className="text-xs text-faint">AED {p.price.toLocaleString()}{p.photo ? ' · own photo' : ''}</div></div>
+                  <label onClick={(e) => e.stopPropagation()} className="rounded-md px-2 py-1 text-[11px] text-muted hover:bg-surface-3 hover:text-fg cursor-pointer" title="Upload a product photo (PNG with transparent background works best)">
+                    <ImagePlus size={14} />
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => uploadPhoto(i, e.target.files?.[0])} />
+                  </label>
                   {products.includes(i) && <Check size={16} className="text-accent" />}
-                </button>
+                </div>
               ))}
+              <button onClick={() => setAddOpen(true)} className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-strong py-2 text-[12px] text-muted hover:text-fg cursor-pointer"><Plus size={13} /> Add product with photo</button>
             </div>
           </Card>
 
@@ -110,10 +149,11 @@ export default function CreativeStudio() {
               {aiOpen && (
                 <div className="rounded-lg border border-dashed border-line-strong p-3">
                   <div className="mb-2 text-xs text-muted">Suggestions based on winning ads</div>
-                  {aiSuggestions.map((s) => (
-                    <div key={s} className="flex items-center justify-between py-1 text-[13px] text-muted">
-                      {s}
-                      <button className="text-xs text-accent cursor-pointer" onClick={() => toast('Added to library, waiting for client approval')}>+ Add</button>
+                  {suggestions.length === 0 && <div className="py-1 text-[13px] text-muted">No new suggestions for {brand.name}</div>}
+                  {suggestions.map((t) => (
+                    <div key={t} className="flex items-center justify-between py-1 text-[13px] text-muted">
+                      {t}
+                      <button className="text-xs text-accent cursor-pointer" onClick={() => { updateClient(brand.id, { headlines: [...brand.headlines, { en: t, ar: '' }] }); setHeads([...heads, brand.headlines.length]); toast('Added to the library and selected') }}>+ Add</button>
                     </div>
                   ))}
                 </div>
@@ -184,10 +224,10 @@ export default function CreativeStudio() {
                 sub={`Showing first ${creatives.length}. ${creatives.filter((c) => c.qa === 'review').length} flagged by Brand QA.`}
                 right={<Tabs value={filter} onChange={setFilter} tabs={[{ id: 'all', label: 'All' }, { id: 'pass', label: 'Passed' }, { id: 'review', label: 'Check' }]} />}
               />
-              <div className="grid grid-cols-2 items-start gap-4 p-5 md:grid-cols-3 2xl:grid-cols-4">
+              <div ref={grid} className="grid grid-cols-2 items-start gap-4 p-5 md:grid-cols-3 2xl:grid-cols-4">
                 {shown.map((c, i) => (
                   <motion.div key={i + filter} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.04 }} className="group">
-                    <CreativeTile brand={brand} productIdx={c.p} headlineIdx={c.h} format={c.f} lang={c.l} variant={c.v} showPrice={showPrice} />
+                    <div data-export><CreativeTile brand={brand} productIdx={c.p} headlineIdx={c.h} format={c.f} lang={c.l} variant={c.v} showPrice={showPrice} /></div>
                     <div className="mt-2 flex items-center gap-1.5 text-[11px]">
                       <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[10px] text-muted">{c.f}</span>
                       <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[10px] text-muted">{c.l.toUpperCase()}</span>
@@ -203,19 +243,31 @@ export default function CreativeStudio() {
                   setSent(true)
                   if (can('launch')) { toast('Batch sent to Launch Center'); navigate('/launch') } else toast('Batch sent to the media buyer in Launch Center')
                 }}><Check size={15} /> {sent ? 'Sent to Launch Center' : 'Approve & send to Launch'}</Button>
-                <Button onClick={() => toast('Contact sheet + zip prepared')}><Download size={15} /> Download zip</Button>
-                <Button onClick={() => toast('Uploaded to client Google Drive')}><FolderUp size={15} /> Deliver to Drive</Button>
-                <Button variant="ghost" onClick={() => toast('Shared in Client Portal for approval')}><Image size={15} /> Share with client</Button>
+                <Button onClick={downloadZip} disabled={exporting !== null}><Download size={15} /> {exporting !== null ? `Rendering ${exporting}/${shown.length}…` : `Download ${shown.length} PNGs`}</Button>
+                <Button onClick={() => { const d = connFor(brand.id).drive; toast(d.status === 'connected' ? `Saved to Drive: ${d.folder} / Creatives / ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : `Connect ${brand.name}'s Drive first (Clients, Accounts)`) }}><FolderUp size={15} /> Deliver to Drive</Button>
+                <Button variant="ghost" disabled={shared} onClick={() => { addPortalItem({ client: brand.id, kind: 'batch', title: `${output} statics · ${formats.join(', ')} · ${langs.map((l) => l.toUpperCase()).join(' + ')}`, status: 'waiting' }); setShared(true); toast(`Shared in ${brand.name}'s portal for approval`) }}><Image size={15} /> {shared ? 'Shared with client' : 'Share with client'}</Button>
               </div>
             </div>
           )}
         </Card>
       </div>
+      <Modal open={addOpen} onClose={() => setAddOpen(false)} title={`Add product to ${brand.name}`} footer={<><Button variant="ghost" onClick={() => setAddOpen(false)}>Cancel</Button><Button variant="primary" onClick={addProduct}>Add product</Button></>}>
+        <div className="space-y-3">
+          <Field label="Product name"><input className={inputCls} value={np.name} onChange={(e) => setNp({ ...np, name: e.target.value })} placeholder="e.g. Royal Oud Gift Set" /></Field>
+          <Field label="Price (AED)"><input className={inputCls} type="number" value={np.price} onChange={(e) => setNp({ ...np, price: e.target.value })} placeholder="390" /></Field>
+          <Field label="Product photo" hint="A PNG with a transparent background looks best">
+            <div className="flex items-center gap-3">
+              <div className="h-16 w-16 shrink-0 rounded-md p-1" style={{ background: brand.colors.bg }}>{np.photo && <img src={np.photo} alt="" className="h-full w-full object-contain" />}</div>
+              <input type="file" accept="image/*" className="text-[12px] text-muted" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { try { setNp({ ...np, photo: await readImage(f) }) } catch { toast('That file is not an image') } } }} />
+            </div>
+          </Field>
+        </div>
+      </Modal>
     </div>
   )
 }
 
 function CreativeThumb({ brand, i }: { brand: ReturnType<typeof brandById>; i: number }) {
   const p = brand.products[i]
-  return <ProductShape shape={p.shape} color={brand.colors.fg + 'dd'} accent={brand.colors.accent} />
+  return <ProductShape shape={p.shape} photo={p.photo} color={brand.colors.fg} accent={brand.colors.accent} />
 }

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { Check, CheckCircle2, Circle, ExternalLink, Loader2, Lock, Rocket, Tag, TriangleAlert, Users, Wallet } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { campaignFromLaunch } from '../data/campaigns'
 import { accountChecks } from '../components/ClientConnectionsPanel'
 import { brandById } from '../data/mock'
 import { useApp } from '../components/AppState'
@@ -26,7 +27,8 @@ const audiences = [
 ]
 
 export default function Launch() {
-  const { brandId, toast, addHours, batches, updateBatch, myClients, setBrandId, connFor } = useApp()
+  const { brandId, toast, addHours, batches, updateBatch, myClients, setBrandId, connFor, launchCampaign, me, can } = useApp()
+  const navigate = useNavigate()
   const [batchId, setBatchId] = useState<string | null>(null)
   const ready = batches.filter((b) => b.status === 'ready' && myClients.some((c) => c.id === b.client))
   const brand = brandById(brandId)
@@ -206,7 +208,7 @@ export default function Launch() {
               <div className="mx-auto mt-5 flex w-fit flex-col items-start gap-1 rounded-lg border border-line bg-surface-2 px-4 py-3 text-left">
                 <Toggle on={paused} onChange={setPaused} label="Create as paused, I'll switch it on in Ads Manager" />
               </div>
-              <Button variant="primary" className="mt-6" onClick={() => { setLaunched(true); addHours(2.5); if (batchId) updateBatch(batchId, { status: 'launched' }); toast(paused ? 'Campaign created as paused (demo)' : 'Campaign live (demo, no real ads launched)') }}><Rocket size={15} /> {paused ? 'Create campaign' : 'Launch campaign'}</Button>
+              <Button variant="primary" className="mt-6" onClick={() => { setLaunched(true); addHours(2.5); if (batchId) updateBatch(batchId, { status: 'launched' }); const kind = batches.find((b) => b.id === batchId)?.kind ?? 'Statics'; targets.forEach((a) => { const c = campaignFromLaunch(brand, a.platform as 'Meta' | 'TikTok' | 'Snapchat', selected.length, Math.round(budget / targets.length), me!.name, kind); if (paused) c.status = 'Paused'; launchCampaign(c) }); toast(paused ? 'Campaign created as paused (demo)' : 'Campaign live (demo, no real ads launched)') }}><Rocket size={15} /> {paused ? 'Create campaign' : 'Launch campaign'}</Button>
             </>
           ) : (
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
@@ -218,7 +220,7 @@ export default function Launch() {
                   <div key={a.platform} className="flex items-center gap-3 rounded-lg border border-line px-4 py-2.5 text-[13px]">
                     <CheckCircle2 size={15} className="text-success" />
                     <div className="flex-1">{a.platform} · {a.accountName}<div className="font-mono text-[11px] text-faint">{a.accountId} · campaign id 2385{(7710 + i * 391).toString()}0045</div></div>
-                    <Button size="sm" variant="ghost" onClick={() => toast(`Opens ${a.platform} Ads Manager on this campaign (demo)`)}><ExternalLink size={12} /> Open</Button>
+                    {can('optimize') && <Button size="sm" variant="ghost" onClick={() => navigate('/optimize')}><ExternalLink size={12} /> View in Media Buying</Button>}
                   </div>
                 ))}
               </div>

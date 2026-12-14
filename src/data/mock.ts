@@ -1,5 +1,7 @@
 // All data in this prototype is fictional. Brands, people and numbers are invented for demo purposes.
 
+export type Product = { name: string; price: number; shape: 'bottle' | 'jar' | 'tube' | 'shoe' | 'bag' | 'cup' | 'box' | 'garment'; photo?: string; sku?: string; stock?: number }
+
 export type Brand = {
   id: string
   name: string
@@ -11,7 +13,7 @@ export type Brand = {
   spend: number // AED / month
   revenue: number // AED / month
   status: 'Scaling' | 'Testing' | 'Stable' | 'Needs attention'
-  products: { name: string; price: number; shape: 'bottle' | 'jar' | 'tube' | 'shoe' | 'bag' | 'cup' }[]
+  products: Product[]
   headlines: { en: string; ar: string }[]
   lead: string
 }
@@ -109,9 +111,105 @@ export const brands: Brand[] = [
     ],
     lead: 'Sara K.',
   },
+  {
+    id: 'noor-atelier',
+    name: 'Noor Atelier',
+    category: 'Fine jewellery',
+    city: 'Dubai',
+    initials: 'NA',
+    colors: { bg: '#f4eee6', fg: '#2a2420', accent: '#a9824a' },
+    roas: 5.2,
+    spend: 74000,
+    revenue: 384800,
+    status: 'Scaling',
+    products: [
+      { name: 'Crescent Pendant 18k', price: 2450, shape: 'box' },
+      { name: 'Pearl Drop Earrings', price: 1180, shape: 'box' },
+      { name: 'Hilal Gold Cuff', price: 3900, shape: 'box' },
+    ],
+    headlines: [
+      { en: 'Gold that tells your story', ar: 'ذهب يحكي قصتك' },
+      { en: 'Hand-finished in Dubai', ar: 'مصنوع يدوياً في دبي' },
+      { en: 'The Eid gift she keeps forever', ar: 'هدية العيد التي تبقى للأبد' },
+    ],
+    lead: 'Hamza B.',
+  },
+  {
+    id: 'bayt-living',
+    name: 'Bayt Living',
+    category: 'Home fragrance & decor',
+    city: 'Dubai',
+    initials: 'BL',
+    colors: { bg: '#e8e3da', fg: '#2e3832', accent: '#5f8370' },
+    roas: 3.1,
+    spend: 42000,
+    revenue: 130200,
+    status: 'Stable',
+    products: [
+      { name: 'Oud Reed Diffuser', price: 210, shape: 'bottle' },
+      { name: 'Linen & Musk Candle', price: 145, shape: 'jar' },
+      { name: 'Ceramic Bakhoor Burner', price: 320, shape: 'cup' },
+    ],
+    headlines: [
+      { en: 'Make home smell like home', ar: 'اجعل بيتك برائحة البيت' },
+      { en: 'Bakhoor, made modern', ar: 'البخور بلمسة عصرية' },
+      { en: 'Free delivery over AED 200', ar: 'توصيل مجاني للطلبات فوق ٢٠٠ درهم' },
+    ],
+    lead: 'Omar H.',
+  },
+  {
+    id: 'marsa-swim',
+    name: 'Marsa Swim',
+    category: 'Modest & resort swimwear',
+    city: 'Abu Dhabi',
+    initials: 'MS',
+    colors: { bg: '#0f3b49', fg: '#f6efe4', accent: '#f0a35e' },
+    roas: 2.7,
+    spend: 61000,
+    revenue: 164700,
+    status: 'Testing',
+    products: [
+      { name: 'Coral Long-Sleeve Swimsuit', price: 390, shape: 'garment' },
+      { name: 'Sand Wrap Set', price: 340, shape: 'garment' },
+      { name: 'Linen Beach Kaftan', price: 280, shape: 'garment' },
+    ],
+    headlines: [
+      { en: 'Covered, cool and confident', ar: 'محتشمة، مرتاحة وواثقة' },
+      { en: 'Made for 40°C beach days', ar: 'مصممة لأيام الشاطئ في ٤٠ درجة' },
+      { en: 'New resort drop is live', ar: 'مجموعة المنتجع الجديدة متوفرة الآن' },
+    ],
+    lead: 'Lina M.',
+  },
+  {
+    id: 'zafran-pantry',
+    name: 'Zafran Pantry',
+    category: 'Gourmet dates & saffron gifts',
+    city: 'Sharjah',
+    initials: 'ZP',
+    colors: { bg: '#3a1e1a', fg: '#f7ead6', accent: '#e0a23a' },
+    roas: 4.1,
+    spend: 38000,
+    revenue: 155800,
+    status: 'Scaling',
+    products: [
+      { name: 'Medjool Gift Box 1kg', price: 165, shape: 'box' },
+      { name: 'Persian Saffron 3g', price: 95, shape: 'jar' },
+      { name: 'Ramadan Hamper', price: 480, shape: 'bag' },
+    ],
+    headlines: [
+      { en: 'The gift every majlis loves', ar: 'الهدية التي يحبها كل مجلس' },
+      { en: 'Hand-picked Medjool dates', ar: 'تمور مجدول مختارة يدوياً' },
+      { en: 'Order by 2pm, delivered today', ar: 'اطلب قبل ٢ ظهراً واستلم اليوم' },
+    ],
+    lead: 'Elena V.',
+  },
 ]
 
-export const brandById = (id: string) => brands.find((b) => b.id === id) ?? brands[0]
+// Registry: the app keeps this in sync with clients in state, so added clients and uploaded photos work everywhere.
+let registry: Brand[] = brands
+export const setBrandRegistry = (list: Brand[]) => { registry = list }
+export const allBrands = () => registry
+export const brandById = (id: string) => registry.find((b) => b.id === id) ?? registry[0]
 
 export type Agent = {
   id: string
@@ -289,6 +387,26 @@ export const angles: Record<string, { title: string; reason: string; score: numb
     { title: 'Morning ritual', reason: 'Lifestyle UGC drives subscription sign-ups.', score: 76 },
     { title: 'Roasted locally', reason: '"Made in UAE" builds trust for subscriptions.', score: 69 },
   ],
+  'noor-atelier': [
+    { title: 'A gift for 20 years', reason: 'Gifting hooks run 34+ days in category; your Eid sales are 3x a normal month.', score: 90 },
+    { title: 'Made by hand in Dubai', reason: 'Craft videos hold attention 2x longer than product-only statics.', score: 82 },
+    { title: 'Engraved for her', reason: 'Personalisation is the top question in your DMs.', score: 75 },
+  ],
+  'bayt-living': [
+    { title: 'Guests always ask', reason: 'Hosting angle is the longest running ad in home fragrance (29 days).', score: 86 },
+    { title: 'Bakhoor without smoke', reason: 'Modern bakhoor is your best converting product page.', score: 79 },
+    { title: 'Free delivery over AED 200', reason: 'Raises AOV; not yet tested in video.', score: 68 },
+  ],
+  'marsa-swim': [
+    { title: 'Coverage that stays put', reason: 'Fit-and-coverage UGC drives most saves in modest swim.', score: 88 },
+    { title: '40°C beach test', reason: 'Climate hooks win across UAE fashion clients.', score: 77 },
+    { title: 'Resort drop countdown', reason: 'Launch urgency doubled CTR on your last drop.', score: 71 },
+  ],
+  'zafran-pantry': [
+    { title: 'Iftar-ready gifts', reason: 'Ramadan gifting peak; competitors started 16 days ago.', score: 93 },
+    { title: 'Corporate gifting', reason: 'B2B orders are 4x AOV and come in through WhatsApp.', score: 84 },
+    { title: 'Same-day in Sharjah & Dubai', reason: 'Delivery promise wins for last-minute gifts.', score: 73 },
+  ],
 }
 
 export const tickets = [
@@ -298,6 +416,10 @@ export const tickets = [
   { id: 't4', brand: 'qahwa-house', channel: 'Instagram DM', lang: 'en', customer: 'Ahmed', text: 'Can I pause my subscription for one month?', translation: '', sentiment: 'neutral', reply: 'Of course Ahmed! You can pause anytime in your account under "My subscription". Enjoy your break and see you next month', replyAr: '', status: 'Auto-sent' },
   { id: 't5', brand: 'oud-amber', channel: 'TikTok comment', lang: 'en', customer: 'jess.dxb', text: 'Does it really last 16 hours?? 😍', translation: '', sentiment: 'positive', reply: 'It really does! Our customers report 12–16 hours on skin. Try the Discovery Set first if you want to test it', replyAr: '', status: 'Needs approval' },
   { id: 't6', brand: 'sahra-skin', channel: 'Instagram comment', lang: 'ar', customer: 'Mariam', text: 'هل يوجد توصيل إلى العين؟', translation: 'Is there delivery to Al Ain?', sentiment: 'neutral', reply: 'Yes, we deliver to Al Ain within 1–2 days.', replyAr: 'نعم، نوصل إلى العين خلال يوم إلى يومين.', status: 'Auto-sent' },
+  { id: 't7', brand: 'noor-atelier', channel: 'Instagram DM', lang: 'en', customer: 'Layla', text: 'Can you engrave initials on the Crescent Pendant before the 20th?', translation: '', sentiment: 'positive', reply: 'Yes, we can engrave up to 3 initials at no extra cost. Order by the 17th and it arrives before the 20th in Dubai.', replyAr: '', status: 'Needs approval' },
+  { id: 't8', brand: 'zafran-pantry', channel: 'WhatsApp', lang: 'ar', customer: 'Khalid', text: 'أحتاج ٢٠ صندوق تمر لشركة، هل يوجد خصم؟', translation: 'I need 20 date boxes for a company, is there a discount?', sentiment: 'positive', reply: 'For 20 boxes you get 15% off and free branded ribbons. Shall we send a quote?', replyAr: 'لطلب ٢٠ صندوقاً تحصل على خصم ١٥٪ وأشرطة مطبوعة بشعار شركتكم مجاناً. هل نرسل لك عرض السعر؟', status: 'Needs approval' },
+  { id: 't9', brand: 'marsa-swim', channel: 'TikTok comment', lang: 'en', customer: 'hessa.ad', text: 'Is the coral one see-through when wet?', translation: '', sentiment: 'neutral', reply: 'No, it is fully lined and stays opaque in the water. Our model wears size S in the video.', replyAr: '', status: 'Auto-sent' },
+  { id: 't10', brand: 'bayt-living', channel: 'Facebook comment', lang: 'en', customer: 'Sam', text: 'My diffuser arrived broken.', translation: '', sentiment: 'negative', reply: 'So sorry Sam. Please send a photo to our WhatsApp and we will ship a replacement today.', replyAr: '', status: 'Escalated' },
 ]
 
 export const fmtAED = (n: number) => 'AED ' + n.toLocaleString('en-US')
@@ -343,19 +465,19 @@ export type User = {
   lastLogin: string
 }
 
-const ALL = ['oud-amber', 'sahra-skin', 'dune-active', 'qahwa-house']
+const ALL = ['oud-amber', 'sahra-skin', 'dune-active', 'qahwa-house', 'noor-atelier', 'bayt-living', 'marsa-swim', 'zafran-pantry']
 export const seedUsers: User[] = [
   { id: 'u0', name: 'Viktor Moller', email: 'viktor@vikst.ae', role: 'owner', clients: ALL, status: 'active', twoFA: true, lastLogin: 'Today 09:12' },
   { id: 'u1', name: 'Sara Khan', email: 'sara@vikst.ae', role: 'creative_lead', clients: ALL, status: 'active', twoFA: true, lastLogin: 'Today 08:41' },
-  { id: 'u2', name: 'Yusuf Ali', email: 'yusuf@vikst.ae', role: 'designer', clients: ['oud-amber', 'qahwa-house'], status: 'active', twoFA: true, lastLogin: 'Today 08:55' },
-  { id: 'u3', name: 'Mia Ross', email: 'mia@vikst.ae', role: 'designer', clients: ['sahra-skin', 'dune-active'], status: 'active', twoFA: true, lastLogin: 'Yesterday 17:20' },
+  { id: 'u2', name: 'Yusuf Ali', email: 'yusuf@vikst.ae', role: 'designer', clients: ['oud-amber', 'qahwa-house', 'noor-atelier', 'bayt-living'], status: 'active', twoFA: true, lastLogin: 'Today 08:55' },
+  { id: 'u3', name: 'Mia Ross', email: 'mia@vikst.ae', role: 'designer', clients: ['sahra-skin', 'dune-active', 'marsa-swim', 'zafran-pantry'], status: 'active', twoFA: true, lastLogin: 'Yesterday 17:20' },
   { id: 'u4', name: 'Karim Daoud', email: 'karim@vikst.ae', role: 'video_editor', clients: ALL, status: 'active', twoFA: true, lastLogin: 'Today 09:30' },
   { id: 'u5', name: 'Noor Saleh', email: 'noor@vikst.ae', role: 'video_editor', clients: ['oud-amber', 'dune-active'], status: 'active', twoFA: false, lastLogin: 'Today 10:02' },
-  { id: 'u6', name: 'Omar Haddad', email: 'omar@vikst.ae', role: 'media_buyer', clients: ['sahra-skin', 'qahwa-house'], status: 'active', twoFA: true, lastLogin: 'Today 07:58' },
-  { id: 'u7', name: 'Lina Mansour', email: 'lina@vikst.ae', role: 'media_buyer', clients: ['oud-amber', 'dune-active'], status: 'active', twoFA: true, lastLogin: 'Today 08:12' },
+  { id: 'u6', name: 'Omar Haddad', email: 'omar@vikst.ae', role: 'media_buyer', clients: ['sahra-skin', 'qahwa-house', 'bayt-living', 'zafran-pantry'], status: 'active', twoFA: true, lastLogin: 'Today 07:58' },
+  { id: 'u7', name: 'Lina Mansour', email: 'lina@vikst.ae', role: 'media_buyer', clients: ['oud-amber', 'dune-active', 'noor-atelier', 'marsa-swim'], status: 'active', twoFA: true, lastLogin: 'Today 08:12' },
   { id: 'u8', name: 'Aisha Tariq', email: 'aisha@vikst.ae', role: 'strategist', clients: ALL, status: 'active', twoFA: true, lastLogin: 'Today 09:05' },
-  { id: 'u9', name: 'Hamza Bakr', email: 'hamza@vikst.ae', role: 'account_manager', clients: ['oud-amber', 'sahra-skin'], status: 'active', twoFA: true, lastLogin: 'Today 08:30' },
-  { id: 'u10', name: 'Elena Vos', email: 'elena@vikst.ae', role: 'account_manager', clients: ['dune-active', 'qahwa-house'], status: 'active', twoFA: true, lastLogin: 'Yesterday 18:44' },
+  { id: 'u9', name: 'Hamza Bakr', email: 'hamza@vikst.ae', role: 'account_manager', clients: ['oud-amber', 'sahra-skin', 'noor-atelier', 'bayt-living'], status: 'active', twoFA: true, lastLogin: 'Today 08:30' },
+  { id: 'u10', name: 'Elena Vos', email: 'elena@vikst.ae', role: 'account_manager', clients: ['dune-active', 'qahwa-house', 'marsa-swim', 'zafran-pantry'], status: 'active', twoFA: true, lastLogin: 'Yesterday 18:44' },
   { id: 'u11', name: 'Rami Fares', email: 'rami@vikst.ae', role: 'community', clients: ALL, status: 'active', twoFA: true, lastLogin: 'Today 09:47' },
   { id: 'u12', name: 'Dina Laham', email: 'dina@vikst.ae', role: 'media_buyer', clients: ['qahwa-house'], status: 'invited', twoFA: false, lastLogin: 'Never' },
 ]
@@ -440,6 +562,11 @@ export const seedTasks: Task[] = [
   { id: 'k17', title: 'Arabic layout check, Oud & Amber Eid set', client: 'oud-amber', assignee: 'u2', module: 'creative', status: 'doing', due: 'Today', source: 'Agent', agent: 'a3' },
   { id: 'k18', title: 'Refresh fatigued Sahra Skin UGC: 2 new hooks', client: 'sahra-skin', assignee: 'u4', module: 'video', status: 'todo', due: 'Tomorrow', source: 'Agent', agent: 'a9' },
   { id: 'k15', title: '48 statics delivered to Drive', client: 'qahwa-house', assignee: 'u2', module: 'creative', status: 'done', due: 'Yesterday', source: 'Agent', agent: 'a1' },
+  { id: 'k19', title: 'Eid campaign statics, Crescent Pendant (EN + AR)', client: 'noor-atelier', assignee: 'u2', module: 'creative', status: 'doing', due: 'Tomorrow', source: 'Manual' },
+  { id: 'k20', title: 'New product photos from client: Marsa resort drop', client: 'marsa-swim', assignee: 'u3', module: 'creative', status: 'todo', due: 'Today', source: 'Client' },
+  { id: 'k21', title: 'Ramadan hamper prospecting campaign', client: 'zafran-pantry', assignee: 'u6', module: 'launch', status: 'todo', due: 'Thu', source: 'Agent', agent: 'a7' },
+  { id: 'k22', title: 'Weekly report Bayt Living', client: 'bayt-living', assignee: 'u9', module: 'reports', status: 'todo', due: 'Mon', source: 'Agent', agent: 'a12' },
+  { id: 'k23', title: 'Cut 6 hooks from creator try-on, Marsa Swim', client: 'marsa-swim', assignee: 'u5', module: 'video', status: 'todo', due: 'Wed', source: 'Manual' },
 ]
 
 // ---------- Competitors per client ----------
@@ -466,4 +593,9 @@ export const seedCompetitors: Competitor[] = [
   { id: 'cp7', client: 'dune-active', name: 'Pace Gulf', activeAds: 33, newAds7d: 3, topAngle: 'Discount', formats: '80% static', sov: 15, trend: [38, 36, 35, 34, 34, 33, 33, 33], latest: [{ hook: '"40% off all running shoes"', format: 'Static 1:1', days: 14, angle: 'Discount' }] },
   { id: 'cp8', client: 'qahwa-house', name: 'Bean Souk', activeAds: 26, newAds7d: 5, topAngle: 'Price anchor', formats: '60% static', sov: 22, trend: [14, 16, 17, 19, 21, 22, 24, 26], latest: [{ hook: '"Less than AED 5 per cup"', format: 'Static 1:1', days: 52, angle: 'Price anchor' }] },
   { id: 'cp9', client: 'qahwa-house', name: 'Roast Republic', activeAds: 18, newAds7d: 2, topAngle: 'Morning ritual', formats: '70% UGC', sov: 13, trend: [12, 13, 13, 15, 16, 16, 17, 18], latest: [{ hook: '"My 6am ritual before the school run"', format: 'UGC 9:16', days: 19, angle: 'Lifestyle' }] },
+  { id: 'cp10', client: 'noor-atelier', name: 'Lumière Gold', activeAds: 48, newAds7d: 7, topAngle: 'Gifting', formats: '60% static', sov: 26, trend: [30, 33, 36, 38, 41, 43, 46, 48], latest: [{ hook: '"She will open it twice: once now, once in 20 years"', format: 'Static 4:5', days: 34, angle: 'Gifting' }] },
+  { id: 'cp11', client: 'noor-atelier', name: 'Dahab House', activeAds: 21, newAds7d: 2, topAngle: 'Craft', formats: '70% video', sov: 12, trend: [18, 19, 19, 20, 20, 21, 21, 21], latest: [{ hook: '"72 hours of handwork in one ring"', format: 'Video 9:16', days: 48, angle: 'Craft' }] },
+  { id: 'cp12', client: 'bayt-living', name: 'Majlis & Co', activeAds: 39, newAds7d: 6, topAngle: 'Hosting', formats: '55% UGC', sov: 24, trend: [22, 25, 27, 30, 32, 35, 37, 39], latest: [{ hook: '"Guests always ask what this smell is"', format: 'UGC 9:16', days: 29, angle: 'Hosting' }] },
+  { id: 'cp13', client: 'marsa-swim', name: 'Wave Modest', activeAds: 52, newAds7d: 11, topAngle: 'Fit & coverage', formats: '65% UGC', sov: 30, trend: [28, 32, 36, 40, 43, 46, 49, 52], latest: [{ hook: '"Finally a swimsuit that does not ride up"', format: 'UGC 9:16', days: 22, angle: 'Fit' }] },
+  { id: 'cp14', client: 'zafran-pantry', name: 'Nakheel Dates', activeAds: 44, newAds7d: 9, topAngle: 'Ramadan gifting', formats: '60% static', sov: 28, trend: [20, 24, 28, 32, 35, 38, 41, 44], latest: [{ hook: '"Iftar starts with the right date"', format: 'Static 4:5', days: 16, angle: 'Ramadan' }] },
 ]

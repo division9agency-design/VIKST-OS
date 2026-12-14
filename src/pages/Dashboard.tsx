@@ -43,8 +43,8 @@ function OwnerDashboard() {
     { id: 'd2', title: 'Dune Active at risk: renewal in 21 days, ROAS down 3 days', who: 'Account Pulse', tone: 'danger' as const },
     { id: 'd3', title: 'Give Dina (new media buyer) access to Qahwa House', who: 'Team & Access', tone: 'neutral' as const },
   ])
-  const retainers: Record<string, number> = { 'oud-amber': 38000, 'sahra-skin': 24000, 'dune-active': 26000, 'qahwa-house': 16000 }
-  const health: Record<string, number> = { 'oud-amber': 91, 'sahra-skin': 84, 'dune-active': 58, 'qahwa-house': 86 }
+  const retainers: Record<string, number> = { 'oud-amber': 38000, 'sahra-skin': 24000, 'dune-active': 26000, 'qahwa-house': 16000, 'noor-atelier': 28000, 'bayt-living': 14000, 'marsa-swim': 18000, 'zafran-pantry': 15000 }
+  const health: Record<string, number> = { 'oud-amber': 91, 'sahra-skin': 84, 'dune-active': 58, 'qahwa-house': 86, 'noor-atelier': 93, 'bayt-living': 77, 'marsa-swim': 69, 'zafran-pantry': 88 }
   const revenue = clients.reduce((s, c) => s + (retainers[c.id] ?? 12000) + c.spend * 0.06, 0)
   const team = users.filter((u) => u.role !== 'owner' && u.status === 'active')
   const openTasks = tasks.filter((t) => t.status !== 'done').length
