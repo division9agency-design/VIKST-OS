@@ -107,7 +107,7 @@ export const emptyClientConnections = (): ClientConnections => ({
   whatsapp: { group: '', status: 'not_connected' },
 })
 
-export type PersonalTool = 'google_drive' | 'gmail' | 'google_calendar' | 'whatsapp' | 'slack' | 'loom' | 'figma' | 'notion'
+export type PersonalTool = 'google_drive' | 'gmail' | 'google_calendar' | 'whatsapp' | 'slack' | 'loom' | 'figma' | 'notion' | 'canva'
 export const personalTools: { id: PersonalTool; label: string; desc: string; scope: string; icon: string }[] = [
   { id: 'google_calendar', label: 'Google Calendar', desc: 'Your week, client calls and deadlines in one planner.', scope: 'Events you choose to sync', icon: 'calendar' },
   { id: 'google_drive', label: 'Google Drive', desc: 'Pick up client assets and save finished work in the right client folder.', scope: 'Only folders you select', icon: 'drive' },
@@ -116,9 +116,10 @@ export const personalTools: { id: PersonalTool; label: string; desc: string; sco
   { id: 'slack', label: 'Slack', desc: 'Notifications for tasks, approvals and alerts.', scope: 'Notifications only', icon: 'slack' },
   { id: 'loom', label: 'Loom', desc: 'Record walkthroughs and attach them to tasks or SOPs.', scope: 'Videos you share', icon: 'loom' },
   { id: 'figma', label: 'Figma', desc: 'Open brand files and templates next to the Creative Engine.', scope: 'Files you open', icon: 'figma' },
+  { id: 'canva', label: 'Canva', desc: 'Bring your Canva designs, end cards and templates into the Creative Engine and Video Studio.', scope: 'Designs and brand kits you pick', icon: 'canva' },
   { id: 'notion', label: 'Notion', desc: 'Link briefs and notes to clients.', scope: 'Pages you share', icon: 'notion' },
 ]
 
 export const seedUserConnections: Record<string, PersonalTool[]> = {
-  u0: ['google_drive', 'gmail', 'google_calendar', 'whatsapp'],
+  u0: ['google_drive', 'gmail', 'google_calendar', 'whatsapp', 'canva'],
 }

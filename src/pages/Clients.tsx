@@ -25,7 +25,7 @@ export default function Clients() {
             <Link key={c.id} to={`/clients/${c.id}`}>
               <Card className="lift p-5 hover:border-line-strong">
                 <div className="flex items-center gap-3">
-                  <BrandMark brand={c} size={40} />
+                  <BrandMark brand={c} size={48} />
                   <div className="min-w-0 flex-1">
                     <div className="font-medium">{c.name}</div>
                     <div className="text-xs text-faint">{c.category} · {c.city}</div>

@@ -16,6 +16,7 @@ export type Brand = {
   products: Product[]
   headlines: { en: string; ar: string }[]
   lead: string
+  modelPhoto?: string
 }
 
 export const brands: Brand[] = [

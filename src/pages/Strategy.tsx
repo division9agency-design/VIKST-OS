@@ -1,39 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FileText, Lightbulb, Radar, Send, Image, Film, Timer } from 'lucide-react'
 import { angles, brandById, competitorAds } from '../data/mock'
 import { useApp } from '../components/AppState'
-import { Badge, Button, Card, CardHeader, PageHeader, Progress, cx, useTypewriter } from '../components/ui'
+import { Badge, BrandMark, Button, Card, PageHeader, Progress, cx } from '../components/ui'
 
-function buildBrief(brandName: string, angle: string, category: string) {
-  return `CREATIVE BRIEF: ${angle.toUpperCase()}
-Client: ${brandName} (${category})
-
-Objective
-Drive first purchases from cold audiences in the UAE at a CPA under the account target.
-
-Audience
-Women and men 24–40 in Dubai and Abu Dhabi, mobile-first, browsing in English and Arabic.
-
-Key message
-"${angle}": prove the claim in the first 3 seconds, then show the product in use.
-
-Hook ideas
-1. Open on the problem in the customer's own words
-2. Show the proof moment (time stamp, before/after)
-3. Price or offer on screen within 2 seconds
-
-Deliverables
-• 24 statics (1:1, 4:5, 9:16) in EN + AR → Creative Engine
-• 3 UGC videos, 6 hook variants each → Video Studio
-• 2 creators, 45–60s raw footage each
-
-Shotlist (UGC)
-• Close-up of product, natural light
-• Creator talking to camera, outdoor UAE setting
-• Proof moment with phone clock visible
-
-Deadline: 5 working days · Owner: Creative team`
+function buildBrief(angle: string, product: string) {
+  return {
+    left: [
+      { h: 'Objective', t: 'Drive first purchases from cold audiences in the UAE at a CPA under the account target.' },
+      { h: 'Audience', t: 'Women and men 24 to 40 in Dubai and Abu Dhabi, mobile-first, browsing in English and Arabic.' },
+      { h: 'Key message', t: `"${angle}". Prove the claim in the first 3 seconds, then show ${product} in use.` },
+    ],
+    hooks: ['Open on the problem in the customer\'s own words', 'Show the proof moment (time stamp, before and after)', 'Price or offer on screen within 2 seconds'],
+    deliver: [['24 statics', '1:1, 4:5, 9:16 in EN + AR', 'Creative Engine'], ['3 UGC videos', '6 hook versions each', 'Video Studio'], ['2 creators', '45 to 60s raw footage each', 'Creators']],
+    shots: ['Close-up of the product, natural light', 'Creator talking to camera, outdoor UAE setting', 'Proof moment with the phone clock visible'],
+  }
 }
 
 export default function Strategy() {
@@ -45,8 +27,7 @@ export default function Strategy() {
   const [selected, setSelected] = useState<number | null>(null)
   const [scanning, setScanning] = useState(false)
   const [scanP, setScanP] = useState(100)
-  const brief = selected === null ? '' : buildBrief(brand.name, list[selected].title, brand.category)
-  const typed = useTypewriter(brief, 8, selected !== null)
+  const brief = selected === null ? null : buildBrief(list[selected].title, brand.products[0].name)
 
   useEffect(() => setSelected(null), [brandId])
 
@@ -67,68 +48,97 @@ export default function Strategy() {
   }
   const comps = [...found, ...competitorAds.filter((c) => c.category === brandId), ...competitorAds.filter((c) => c.category !== brandId)].slice(0, 6)
 
+  const step = (n: number, title: string, sub: string, right?: ReactNode) => (
+    <div className="mb-5 mt-14 flex items-end gap-4 first:mt-0">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-fg">{n}</div>
+      <div className="flex-1"><h2 className="text-lg font-semibold tracking-tight">{title}</h2><p className="mt-0.5 text-sm text-muted">{sub}</p></div>
+      {right}
+    </div>
+  )
+  const best = list.reduce((m, a, i) => (a.score > list[m].score ? i : m), 0)
+
   return (
     <div>
       <PageHeader
         title="Strategy & Briefs"
-        sub="Pick an idea for the client and get a full brief. The radar below shows what competitors run right now."
+        sub="Three steps: pick the angle, check the brief, send it to production. Competitor ads at the bottom show what is working in the market."
+        right={<div className="flex items-center gap-2.5 rounded-full border border-line bg-surface py-1 pl-1 pr-4 text-[13px] font-medium"><BrandMark brand={brand} size={28} round />{brand.name}</div>}
       />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_1.15fr]">
-        <Card>
-            <CardHeader title={`Angle Bank · ${brand.name}`} sub="Ranked by expected impact, with the reason" icon={<Lightbulb size={16} />} />
-            <div className="space-y-2 p-4">
-              {list.map((a, i) => (
-                <button key={a.title} onClick={() => { setSelected(i); addHours(3) }} className={cx('w-full lift rounded-xl border p-4 text-left cursor-pointer', selected === i ? 'border-accent bg-accent/5' : 'border-line hover:border-line-strong bg-surface-2')}>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">{a.title}</span>
-                    <span className="ml-auto text-xs text-faint">score</span>
-                    <span className="text-sm font-medium text-accent">{a.score}</span>
-                  </div>
-                  <div className="mt-1 text-xs text-muted">{a.reason}</div>
-                  <div className="mt-2 text-[11px] text-accent">{selected === i ? 'Brief ready' : 'Write brief'}</div>
-                </button>
-              ))}
+      {step(1, 'Pick an angle', `Ideas for ${brand.name}, ranked by expected impact.`)}
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {list.map((a, i) => (
+          <button key={a.title} onClick={() => { setSelected(i); addHours(3) }} className={cx('lift flex flex-col rounded-[var(--radius)] border bg-surface p-6 text-left cursor-pointer', selected === i ? 'border-accent ring-1 ring-accent' : 'border-line hover:border-line-strong')}>
+            <div className="flex items-center gap-2">
+              <Lightbulb size={16} className="text-muted" />
+              {i === best && <Badge tone="success">Best bet</Badge>}
+              <span className="tnum ml-auto text-2xl font-semibold tracking-tight">{a.score}</span>
             </div>
-          </Card>
-        <Card className="flex flex-col xl:sticky xl:top-0">
-          <CardHeader title="Brief Builder" sub={selected === null ? 'Pick an angle to start' : 'Written by Brief Writer agent, edit anything'} icon={<FileText size={16} />} right={selected !== null && <Badge tone="success"><Timer size={11} /> 41 sec</Badge>} />
-          {selected === null ? (
-            <div className="flex flex-col items-center justify-center gap-3 px-10 py-16 text-center text-muted">
-              <FileText className="text-faint" />
-              <div className="text-sm">Choose an angle on the left.<br />The agent writes a full brief: goal, audience, hooks, deliverables and shotlist.</div>
-            </div>
-          ) : (
-            <>
-              <pre className="appear flex-1 whitespace-pre-wrap p-6 font-sans text-[13px] leading-relaxed text-fg">{typed}</pre>
-              <div className="flex flex-wrap gap-2 border-t border-line p-4">
-                <Button variant="primary" onClick={() => { sendBrief(); navigate('/creative') }}><Image size={15} /> Send to Creative Engine</Button>
-                <Button onClick={() => { sendBrief(); navigate('/video') }}><Film size={15} /> Send to Video Studio</Button>
-                <Button variant="ghost" onClick={() => toast('Brief + shotlist sent to 2 creators via WhatsApp')}><Send size={15} /> Send to creators</Button>
+            <div className="mt-4 text-base font-semibold">{a.title}</div>
+            <div className="mt-1.5 flex-1 text-[13px] leading-relaxed text-muted">{a.reason}</div>
+            <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-surface-3"><div className="h-full rounded-full bg-accent" style={{ width: `${a.score}%` }} /></div>
+            <div className="mt-4 text-[13px] font-medium text-accent">{selected === i ? 'Brief ready below' : 'Write brief'}</div>
+          </button>
+        ))}
+      </div>
+
+      {step(2, 'The brief', selected === null ? 'Pick an angle above and the Brief Writer agent writes it in under a minute.' : 'Written by the Brief Writer agent. Edit anything before you send it.', selected !== null && <Badge tone="success"><Timer size={11} /> Written in 41 sec</Badge>)}
+      {!brief ? (
+        <Card className="flex items-center gap-4 px-6 py-5 text-sm text-muted"><FileText size={18} className="text-faint" /> No angle picked yet.</Card>
+      ) : (
+        <Card className="appear">
+          <div className="border-b border-line px-8 py-6">
+            <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-faint">Creative brief · {brand.name}</div>
+            <div className="mt-1.5 text-2xl font-semibold tracking-tight">{list[selected!].title}</div>
+          </div>
+          <div className="grid gap-10 px-8 py-7 lg:grid-cols-2">
+            <div className="space-y-6">
+              {brief.left.map((x) => <div key={x.h}><div className="text-[12px] font-medium text-faint">{x.h}</div><div className="mt-1 text-[14px] leading-relaxed">{x.t}</div></div>)}
+              <div>
+                <div className="text-[12px] font-medium text-faint">Hook ideas</div>
+                <ol className="mt-2 space-y-2">{brief.hooks.map((h, i) => <li key={h} className="flex gap-3 text-[14px]"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[12px] font-semibold">{i + 1}</span>{h}</li>)}</ol>
               </div>
-            </>
-          )}
-        </Card>
-      </div>
-      <div className="mt-10">
-          <Card>
-            <CardHeader title="Competitor Radar" sub="Ads that run for a long time are usually working. Those angles are worth testing." icon={<Radar size={16} />} right={<Button size="sm" onClick={scan} disabled={scanning}><Radar size={13} /> {scanning ? 'Scanning…' : 'Scan now'}</Button>} />
-            {scanning && <div className="px-6 pt-3"><Progress value={scanP} /></div>}
-            <div className="divide-y divide-line">
-              {comps.map((c) => (
-                <div key={c.id} className="grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-4 md:grid-cols-[1fr_160px_110px_80px]">
-                  <div className="min-w-0">
-                    <div className="text-[13.5px] font-medium">{c.hook}</div>
-                    <div className="mt-0.5 text-[12px] text-faint">{c.brand}</div>
-                  </div>
-                  <div className="hidden text-[13px] text-muted md:block">{c.angle}</div>
-                  <div className="hidden text-[12px] text-faint md:block">{c.format}</div>
-                  <div className={cx('text-right text-[13px] tnum', c.days > 30 ? 'text-success' : 'text-muted')}>{c.days} days</div>
-                </div>
-              ))}
             </div>
-          </Card>
-      </div>
+            <div className="space-y-6">
+              <div>
+                <div className="text-[12px] font-medium text-faint">Deliverables</div>
+                <div className="mt-2 divide-y divide-line rounded-2xl border border-line">
+                  {brief.deliver.map(([a, b, c]) => <div key={a} className="flex items-center gap-3 px-4 py-3 text-[14px]"><span className="font-medium">{a}</span><span className="text-muted">{b}</span><span className="ml-auto rounded-full bg-surface-2 px-2.5 py-0.5 text-[11px] text-muted">{c}</span></div>)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[12px] font-medium text-faint">Shotlist for UGC</div>
+                <ul className="mt-2 space-y-1.5">{brief.shots.map((x) => <li key={x} className="flex gap-2 text-[14px]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />{x}</li>)}</ul>
+              </div>
+              <div className="flex gap-6 text-[13px] text-muted"><span>Deadline: <b className="font-medium text-fg">5 working days</b></span><span>Owner: <b className="font-medium text-fg">Creative team</b></span></div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 border-t border-line px-8 py-5">
+            <Button variant="primary" onClick={() => { sendBrief(); navigate('/creative') }}><Image size={15} /> Send to Creative Engine</Button>
+            <Button onClick={() => { sendBrief(); navigate('/video') }}><Film size={15} /> Send to Video Studio</Button>
+            <Button variant="ghost" onClick={() => toast('Brief + shotlist sent to 2 creators via WhatsApp')}><Send size={15} /> Send to creators</Button>
+          </div>
+        </Card>
+      )}
+
+      {step(3, 'What competitors run', 'Ads that run for a long time are usually working. Those angles are worth testing.', <Button size="sm" onClick={scan} disabled={scanning}><Radar size={13} /> {scanning ? 'Scanning…' : 'Scan now'}</Button>)}
+      <Card>
+        {scanning && <div className="px-6 pt-4"><Progress value={scanP} /></div>}
+        <div className="hidden grid-cols-[1fr_160px_110px_80px] gap-4 border-b border-line px-6 py-3 text-[11px] font-medium text-faint md:grid"><span>Hook</span><span>Angle</span><span>Format</span><span className="text-right">Running</span></div>
+        <div className="divide-y divide-line">
+          {comps.map((c) => (
+            <div key={c.id} className="grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-4 md:grid-cols-[1fr_160px_110px_80px]">
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-medium">{c.hook}</div>
+                <div className="mt-0.5 text-[12px] text-faint">{c.brand}</div>
+              </div>
+              <div className="hidden text-[13px] text-muted md:block">{c.angle}</div>
+              <div className="hidden text-[12px] text-faint md:block">{c.format}</div>
+              <div className={cx('text-right text-[13px] tnum', c.days > 30 ? 'font-medium text-success' : 'text-muted')}>{c.days} days</div>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   )
 }

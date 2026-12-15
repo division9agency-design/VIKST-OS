@@ -76,7 +76,7 @@ type Ctx = Persisted & {
 const AppCtx = createContext<Ctx>(null as unknown as Ctx)
 export const useApp = () => useContext(AppCtx)
 
-const KEY = 'vikst-os-v4'
+const KEY = 'vikst-os-v5'
 const seed = (): Persisted => ({ users: seedUsers, permissions: defaultPermissions, tasks: seedTasks, competitors: seedCompetitors, clients: seedBrands, batches: [], clientConn: seedClientConnections, userConn: seedUserConnections, launched: [], overrides: {},
   portal: [
     { id: 'p1', client: 'oud-amber', kind: 'report', title: 'Weekly report · 1–7 Dec', status: 'sent', date: '8 Dec' },
@@ -103,7 +103,7 @@ const load = (): Persisted => {
 const now = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('vikst-theme') as Theme) === 'light' ? 'light' : 'dark')
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('vikst-theme-v2') as Theme) === 'dark' ? 'dark' : 'light')
   const [data, setData] = useState<Persisted>(load)
   const [meId, setMeId] = useState<string | null>(() => sessionStorage.getItem('vikst-user'))
   const [brandId, setBrandId] = useState('oud-amber')
@@ -117,7 +117,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     { at: 'Yesterday', who: 'Viktor Moller', what: 'Invited dina@vikst.ae as Media buyer' },
   ])
 
-  useEffect(() => { document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('vikst-theme', theme) }, [theme])
+  useEffect(() => { document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('vikst-theme-v2', theme) }, [theme])
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(data)) }, [data])
 
   const me = data.users.find((u) => u.id === meId) ?? null

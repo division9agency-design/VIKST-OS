@@ -6,50 +6,53 @@
   (or add a new [data-theme="..."] block). Every component reads these.
 */
 :root,
-[data-theme="dark"] {
-  --bg: #131417;
-  --surface: #191a1e;
-  --surface-2: #1f2025;
-  --surface-3: #27282e;
-  --border: #2a2b31;
-  --border-strong: #37383f;
-  --text: #e7e7ea;
-  --muted: #a3a4ad;
-  --faint: #70717b;
-  --accent: #8399ee;
-  --accent-2: #8399ee;
+[data-theme="light"] {
+  /* VIKST house style (vikst.com): light grey canvas, white cards, near-black text, royal blue accent, black pills */
+  --bg: #f2f2f2;
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;
+  --surface-3: #e9e9e9;
+  --border: #e6e6e6;
+  --border-strong: #d4d4d4;
+  --text: #1c1d1f;
+  --muted: #5f6066;
+  --faint: #9a9ba1;
+  --accent: #3f55e6;
+  --accent-2: #3f55e6;
   --accent-fg: #ffffff;
-  --primary: #e4e4e8;
-  --primary-fg: #16171a;
-  --success: #5bbf8e;
-  --warning: #d9aa55;
-  --danger: #e0727d;
-  --glow: rgba(131, 153, 238, 0.08);
-  --radius: 12px;
-  color-scheme: dark;
+  --primary: #1c1d1f;
+  --primary-fg: #ffffff;
+  --success: #23935f;
+  --warning: #e9a132;
+  --danger: #d6455a;
+  --glow-a: rgba(201, 233, 246, 0.75);
+  --glow-b: rgba(237, 224, 182, 0.6);
+  --radius: 20px;
+  color-scheme: light;
 }
 
-[data-theme="light"] {
-  --bg: #f5f5f6;
-  --surface: #ffffff;
-  --surface-2: #f3f3f5;
-  --surface-3: #eaeaed;
-  --border: #e4e4e8;
-  --border-strong: #d3d3d9;
-  --text: #1c1d21;
-  --muted: #62636c;
-  --faint: #9a9ba3;
-  --accent: #4d6be0;
-  --accent-2: #4d6be0;
+[data-theme="dark"] {
+  --bg: #111214;
+  --surface: #1c1d1f;
+  --surface-2: #232427;
+  --surface-3: #2c2d31;
+  --border: #2c2d31;
+  --border-strong: #3a3b40;
+  --text: #ededee;
+  --muted: #a5a6ad;
+  --faint: #72737b;
+  --accent: #6c80f0;
+  --accent-2: #6c80f0;
   --accent-fg: #ffffff;
-  --primary: #24252a;
-  --primary-fg: #ffffff;
-  --success: #2a9a66;
-  --warning: #b7802a;
-  --danger: #d04c5c;
-  --glow: rgba(77, 107, 224, 0.07);
-  --radius: 12px;
-  color-scheme: light;
+  --primary: #f2f2f2;
+  --primary-fg: #1c1d1f;
+  --success: #5bbf8e;
+  --warning: #e9a132;
+  --danger: #e0727d;
+  --glow-a: rgba(63, 85, 230, 0.10);
+  --glow-b: rgba(233, 161, 50, 0.06);
+  --radius: 20px;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -83,7 +86,11 @@ body,
 }
 
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(900px 420px at 8% -120px, var(--glow-a), transparent 70%),
+    radial-gradient(900px 420px at 92% -120px, var(--glow-b), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

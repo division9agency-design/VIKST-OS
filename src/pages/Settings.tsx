@@ -24,6 +24,11 @@ const agencyGroups: { title: string; sub: string; tools: AgencyTool[] }[] = [
     { name: 'Google Tag Manager', desc: 'Pixel and Conversions API setup', icon: 'gtm', on: true },
     { name: 'Hotjar', desc: 'Heatmaps on landing pages', icon: 'hotjar', on: false },
   ] },
+  { title: 'Design and editing', sub: 'Where the creative team designs today, connected to the Creative Engine and Video Studio', tools: [
+    { name: 'Canva', desc: 'Team brand kits, end cards and templates, imported into the engines', icon: 'canva', on: true },
+    { name: 'Figma', desc: 'Brand files and ad templates', icon: 'figma', on: false },
+    { name: 'Claude', desc: 'The model behind the Video Editor and Creative agents, run by D9', icon: 'claude', on: true },
+  ] },
   { title: 'Team and workflow', sub: 'Where the team talks, plans and gets notified', tools: [
     { name: 'Slack', desc: 'Alerts, approvals and daily summaries', icon: 'slack', on: true },
     { name: 'Google Workspace', desc: 'Calendar, Drive and Gmail for the whole team', icon: 'calendar', on: true },

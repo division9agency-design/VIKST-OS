@@ -76,7 +76,7 @@ function NavList({ onPick }: { onPick?: () => void }) {
             )}
             {isOpen && items.map((it) => (
               <NavLink key={it.to} to={it.to} end={it.to === '/'} onClick={onPick}
-                className={({ isActive }) => cx('flex items-center gap-2.5 rounded-md px-2 py-2 text-[13px] transition-colors', isActive ? 'bg-surface-3 text-fg' : 'text-muted hover:bg-surface-2 hover:text-fg')}>
+                className={({ isActive }) => cx('flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] transition-colors', isActive ? 'bg-surface text-fg font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-line' : 'text-muted hover:bg-surface/70 hover:text-fg')}>
                 <it.icon size={15} strokeWidth={1.7} />
                 {it.label}
                 {it.to === '/tasks' && myOpen > 0 && <span className="tnum ml-auto text-[11px] text-faint">{myOpen}</span>}
@@ -92,11 +92,11 @@ function NavList({ onPick }: { onPick?: () => void }) {
 function Sidebar() {
   const { me } = useApp()
   return (
-    <aside className="hidden w-56 shrink-0 flex-col border-r border-line bg-surface lg:flex">
+    <aside className="hidden w-60 shrink-0 flex-col border-r border-line/70 bg-surface/40 backdrop-blur-sm lg:flex">
       <div className="py-5"><Logo /></div>
       <NavList />
       <div className="border-t border-line p-3">
-        <NavLink to="/settings" className="flex items-center gap-2.5 rounded-md px-2 py-2 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-fg"><Settings size={15} strokeWidth={1.8} /> Settings</NavLink>
+        <NavLink to="/settings" className="flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] text-muted transition-colors hover:bg-surface hover:text-fg"><Settings size={15} strokeWidth={1.8} /> Settings</NavLink>
         <div className="mt-2 flex items-center gap-2 px-2 text-[11px] text-faint"><span className="h-1.5 w-1.5 rounded-full bg-success" /> Signed in as {roleLabel(me!.role)}</div>
       </div>
     </aside>
@@ -110,19 +110,19 @@ function ClientSwitcher() {
   if (!b) return null
   return (
     <div className="relative">
-      <button onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-md border border-line bg-surface px-2 py-1.5 text-[13px] hover:border-line-strong cursor-pointer">
-        <BrandMark brand={b} size={20} />
+      <button onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-[13px] font-medium hover:border-line-strong cursor-pointer">
+        <BrandMark brand={b} size={26} round />
         <span className="hidden sm:inline">{b.name}</span>
         <ChevronDown size={13} className="text-muted" />
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-10 z-50 w-64 rounded-lg border border-line-strong bg-surface p-1 shadow-2xl">
+          <div className="absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line-strong bg-surface p-1 shadow-2xl">
             <div className="px-2 py-1.5 text-[11px] text-faint">Your clients ({myClients.length})</div>
             {myClients.map((x) => (
-              <button key={x.id} onClick={() => { setBrandId(x.id); setOpen(false) }} className={cx('flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-[13px] hover:bg-surface-2 cursor-pointer', x.id === brandId && 'bg-surface-2')}>
-                <BrandMark brand={x} size={24} />
+              <button key={x.id} onClick={() => { setBrandId(x.id); setOpen(false) }} className={cx('flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-[13px] hover:bg-surface-2 cursor-pointer', x.id === brandId && 'bg-surface-2')}>
+                <BrandMark brand={x} size={32} />
                 <div><div>{x.name}</div><div className="text-[11px] text-faint">{x.category}</div></div>
               </button>
             ))}
@@ -146,7 +146,7 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
   if (!open) return null
   return (
     <div className="fixed inset-0 z-[90] flex items-start justify-center bg-black/50 pt-[15vh]" onClick={onClose}>
-      <div className="w-full max-w-lg overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search size={15} className="text-muted" />
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Jump to a page or client…" className="h-11 flex-1 bg-transparent text-sm outline-none placeholder:text-faint" />
@@ -180,7 +180,7 @@ function UserMenu() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-11 z-50 w-56 rounded-lg border border-line-strong bg-surface p-1 shadow-2xl">
+          <div className="absolute right-0 top-11 z-50 w-56 rounded-2xl border border-line-strong bg-surface p-1 shadow-2xl">
             <div className="px-3 py-2 text-xs text-muted">{me!.email}</div>
             <NavLink to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-3 py-2 text-[13px] hover:bg-surface-2"><Settings size={14} /> Settings</NavLink>
             <NavLink to="/onboarding" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-3 py-2 text-[13px] hover:bg-surface-2"><GraduationCap size={14} /> Your onboarding</NavLink>
@@ -221,18 +221,18 @@ export function Shell() {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-4 py-2 lg:px-6">
+        <header className="relative z-30 flex shrink-0 items-center gap-3 border-b border-line/70 bg-surface/60 px-4 py-2.5 backdrop-blur-sm lg:px-8">
           <button className="rounded-md p-1.5 text-muted hover:bg-surface-2 lg:hidden" onClick={() => setMobileNav(true)}><Menu size={18} /></button>
           <ClientSwitcher />
           <div className="hidden text-[13px] text-faint md:block">/ <span className="text-muted">{current?.label ?? (loc.pathname.startsWith('/settings') ? 'Settings' : loc.pathname.startsWith('/onboarding') ? 'Your onboarding' : '')}</span></div>
-          <button onClick={() => setCmd(true)} className="ml-auto flex h-8 w-full max-w-xs items-center gap-2 rounded-md border border-line bg-surface-2 px-3 text-[13px] text-faint hover:border-line-strong cursor-pointer">
+          <button onClick={() => setCmd(true)} className="ml-auto flex h-9 w-full max-w-xs items-center gap-2 rounded-full border border-line bg-surface px-4 text-[13px] text-faint hover:border-line-strong cursor-pointer">
             <Search size={13} /> <span className="hidden sm:inline">Search</span>
             <span className="ml-auto hidden items-center gap-0.5 rounded border border-line px-1.5 text-[10px] sm:flex"><Command size={10} />K</span>
           </button>
-          <button title="Toggle theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="rounded-md p-2 text-muted hover:bg-surface-2 hover:text-fg cursor-pointer">
+          <button title="Toggle theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="rounded-full p-2 text-muted hover:bg-surface hover:text-fg cursor-pointer">
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <button className="relative rounded-md p-2 text-muted hover:bg-surface-2 hover:text-fg cursor-pointer">
+          <button className="relative rounded-full p-2 text-muted hover:bg-surface hover:text-fg cursor-pointer">
             <Bell size={16} />
             <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" />
           </button>

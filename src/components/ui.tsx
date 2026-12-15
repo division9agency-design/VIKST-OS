@@ -1,3 +1,4 @@
+import { BrandLogo } from './BrandLogo'
 import { type ReactNode, type ButtonHTMLAttributes } from 'react'
 import { Clock } from 'lucide-react'
 
@@ -34,13 +35,13 @@ export function Button({ variant = 'secondary', size = 'md', className, children
     primary: 'bg-primary text-primary-fg hover:opacity-90',
     secondary: 'bg-surface-2 text-fg border border-line hover:border-line-strong hover:bg-surface-3',
     ghost: 'text-muted hover:text-fg hover:bg-surface-2',
-    ai: 'bg-primary text-primary-fg hover:opacity-90',
+    ai: 'bg-accent text-accent-fg hover:opacity-90',
     danger: 'bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25',
   }[variant]
-  const s = size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm'
+  const s = size === 'sm' ? 'h-8 px-3.5 text-xs' : 'h-10 px-5 text-sm'
   return (
     <button
-      className={cx('inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer', v, s, className)}
+      className={cx('inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer', v, s, className)}
       {...rest}
     >
       {children}
@@ -56,7 +57,7 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
     warning: 'bg-warning/15 text-warning',
     danger: 'bg-danger/15 text-danger',
   }[tone]
-  return <span className={cx('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap', t, className)}>{children}</span>
+  return <span className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap', t, className)}>{children}</span>
 }
 
 export function LiveDot({ tone = 'success' }: { tone?: 'success' | 'warning' | 'muted' }) {
@@ -105,7 +106,7 @@ export function PageHeader({ title, sub, right }: { title: string; sub?: string;
 
 export function TimeSaved({ manual, ai }: { manual: string; ai: string }) {
   return (
-    <div className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-muted">
+    <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs text-muted">
       <Clock size={13} />
       <span>
         Manual ≈ <b className="text-fg">{manual}</b> · Now <b className="text-success">{ai}</b>
@@ -121,7 +122,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
         <button
           key={t.id}
           onClick={() => onChange(t.id)}
-          className={cx('rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer', value === t.id ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg')}
+          className={cx('rounded-full px-3.5 py-1.5 text-xs font-medium transition cursor-pointer', value === t.id ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg')}
         >
           {t.label}
         </button>
@@ -145,7 +146,7 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
   return (
     <button
       onClick={onClick}
-      className={cx('rounded-lg border px-3 py-1.5 text-xs font-medium transition cursor-pointer', active ? 'border-accent bg-accent/10 text-accent' : 'border-line bg-surface-2 text-muted hover:text-fg hover:border-line-strong')}
+      className={cx('rounded-full border px-3.5 py-1.5 text-xs font-medium transition cursor-pointer', active ? 'border-accent bg-accent/10 text-accent' : 'border-line bg-surface-2 text-muted hover:text-fg hover:border-line-strong')}
     >
       {children}
     </button>
@@ -166,15 +167,8 @@ export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
   )
 }
 
-export function BrandMark({ brand, size = 32 }: { brand: { initials: string; colors: { bg: string; fg: string; accent: string } }; size?: number }) {
-  return (
-    <div
-      className="flex shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold"
-      style={{ width: size, height: size, background: brand.colors.bg, color: brand.colors.accent, border: `1px solid ${brand.colors.accent}40` }}
-    >
-      {brand.initials}
-    </div>
-  )
+export function BrandMark({ brand, size = 32, round = false }: { brand: { id: string; initials: string; colors: { bg: string; fg: string; accent: string } }; size?: number; round?: boolean }) {
+  return <BrandLogo brand={brand} size={size} round={round} />
 }
 
 // Text appears at once (no typing effect); the container fades in via the .appear class.
@@ -206,7 +200,7 @@ export function Modal({ open, onClose, title, children, footer, width = 480 }: {
   if (!open) return null
   return (
     <div className="fade-in fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div className="pop-in w-full overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl" style={{ maxWidth: width }} onClick={(e) => e.stopPropagation()}>
+      <div className="pop-in w-full overflow-hidden rounded-[var(--radius)] border border-line-strong bg-surface shadow-2xl" style={{ maxWidth: width }} onClick={(e) => e.stopPropagation()}>
         <div className="border-b border-line px-5 py-4 text-sm font-medium">{title}</div>
         <div className="max-h-[70vh] overflow-y-auto p-5">{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
@@ -225,4 +219,4 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   )
 }
 
-export const inputCls = 'h-9 w-full rounded-md border border-line bg-surface-2 px-3 text-sm outline-none focus:border-fg/40'
+export const inputCls = 'h-10 w-full rounded-xl border border-line bg-surface-2 px-3.5 text-sm outline-none focus:border-fg/40'

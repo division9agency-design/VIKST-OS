@@ -95,7 +95,7 @@ function makeAds(b: Brand, platform: string, set: { name: string; warm?: boolean
       daily.push({ date: dateLabel(d), spend, impressions, clicks, purchases, revenue: Math.round(purchases * aov), reach })
     }
     const status: AdStatus = startDay > DAYS - 5 ? 'Learning' : r() < 0.08 ? 'Paused' : 'Active'
-    out.push({ id, name, status, kind, creative: { productIdx, headlineIdx, format, lang, variant: Math.floor(r() * 4) }, daily })
+    out.push({ id, name, status, kind, creative: { productIdx, headlineIdx, format, lang, variant: ((v) => (kind === 'Static' && v >= 2 ? v + 2 : v))(Math.floor(r() * 4)) }, daily })
   }
   return out
 }
