@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { useState } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { AppProvider, useApp } from './components/AppState'
 import { Shell } from './components/Shell'
 import Login from './pages/Login'
@@ -16,17 +17,30 @@ import Optimize from './pages/Optimize'
 import Support from './pages/Support'
 import Reports from './pages/Reports'
 import Portal from './pages/Portal'
+import ClientPortal from './pages/ClientPortal'
 import Capacity from './pages/Capacity'
 import Agents from './pages/Agents'
 import Access from './pages/Access'
 import Settings from './pages/Settings'
 
+function PortalPreview() {
+  const { id } = useParams()
+  const { can, myClients } = useApp()
+  const navigate = useNavigate()
+  if (!can('portal') || !myClients.some((c) => c.id === id)) return <Navigate to="/portal" replace />
+  return <ClientPortal brandId={id!} mode="preview" onExit={() => navigate('/portal')} />
+}
+
 function Routed() {
   const { me } = useApp()
-  if (!me) return <Login />
+  // Demo client session: a client signs in and sees only their own portal.
+  const [client, setClient] = useState<string | null>(() => sessionStorage.getItem('vikst-client'))
+  if (!me && client) return <ClientPortal brandId={client} mode="client" onExit={() => { sessionStorage.removeItem('vikst-client'); setClient(null) }} />
+  if (!me) return <Login onClient={(id) => { sessionStorage.setItem('vikst-client', id); setClient(id) }} />
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/portal/:id" element={<PortalPreview />} />
         <Route element={<Shell />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/tasks" element={<Tasks />} />

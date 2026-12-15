@@ -41,6 +41,7 @@ export default function ClientDetail() {
           {metaAcc && <div className="mt-1 font-mono text-[11px] text-faint">{metaAcc.platform} {metaAcc.accountId}</div>}
         </div>
         <Badge className="ml-2" tone={c.status === 'Needs attention' ? 'danger' : c.status === 'Scaling' ? 'success' : 'neutral'}>{c.status}</Badge>
+        {can('portal') && <Button size="sm" variant="ghost" onClick={() => navigate(`/portal/${c.id}`)}>View client portal</Button>}
         <div className="ml-auto"><Tabs value={tab} onChange={setTab} tabs={[{ id: 'overview', label: 'Overview' }, { id: 'team', label: 'Team' }, { id: 'connections', label: 'Accounts' }, { id: 'competitors', label: `Competitors (${comps.length})` }, { id: 'ads', label: 'Ads' }]} /></div>
       </div>
 
