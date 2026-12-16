@@ -12,6 +12,7 @@ type Period = '7' | '14' | '30'
 type Rec = { id: string; tone: 'high' | 'opportunity'; client: string; title: string; why: string; action: string; impact: string; apply: () => void }
 
 const aed = (n: number) => 'AED ' + Math.round(n).toLocaleString('en-US')
+const aedK = (n: number) => (n >= 10000 ? `AED ${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k` : aed(n))
 const pct = (a: number, b: number) => (b ? `${a >= b ? '+' : ''}${(((a - b) / b) * 100).toFixed(0)}%` : undefined)
 
 const Head = ({ cols }: { cols: string[] }) => (
@@ -126,12 +127,12 @@ export default function Optimize() {
       </div>
 
       <div className="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-6">
-        <Stat label="Amount spent" value={aed(cur.spend)} delta={pct(cur.spend, prev.spend)} vs={`vs previous ${n} days`} goodWhenDown={false} />
-        <Stat label="Purchase value" value={aed(cur.revenue)} delta={pct(cur.revenue, prev.revenue)} vs={`vs previous ${n} days`} />
-        <Stat label="ROAS" value={`${cur.roas.toFixed(2)}x`} delta={pct(cur.roas, prev.roas)} vs={`vs previous ${n} days`} />
-        <Stat label="Purchases" value={cur.purchases.toLocaleString()} delta={pct(cur.purchases, prev.purchases)} vs={`vs previous ${n} days`} />
-        <Stat label="Cost per purchase" value={aed(cur.cpa)} delta={pct(cur.cpa, prev.cpa)} vs={`vs previous ${n} days`} goodWhenDown />
-        <Stat label="CTR (link)" value={`${cur.ctr.toFixed(2)}%`} delta={pct(cur.ctr, prev.ctr)} vs={`vs previous ${n} days`} />
+        <Stat label="Amount spent" value={aedK(cur.spend)} delta={pct(cur.spend, prev.spend)} vs={`vs prev. ${n}d`} goodWhenDown={false} />
+        <Stat label="Purchase value" value={aedK(cur.revenue)} delta={pct(cur.revenue, prev.revenue)} vs={`vs prev. ${n}d`} />
+        <Stat label="ROAS" value={`${cur.roas.toFixed(2)}x`} delta={pct(cur.roas, prev.roas)} vs={`vs prev. ${n}d`} />
+        <Stat label="Purchases" value={cur.purchases.toLocaleString()} delta={pct(cur.purchases, prev.purchases)} vs={`vs prev. ${n}d`} />
+        <Stat label="Cost per purchase" value={aed(cur.cpa)} delta={pct(cur.cpa, prev.cpa)} vs={`vs prev. ${n}d`} goodWhenDown />
+        <Stat label="CTR (link)" value={`${cur.ctr.toFixed(2)}%`} delta={pct(cur.ctr, prev.ctr)} vs={`vs prev. ${n}d`} />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">

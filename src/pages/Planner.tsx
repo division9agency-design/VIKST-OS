@@ -8,7 +8,15 @@ import { BrandMark, Button, Card, Field, Modal, PageHeader, Tabs, cx, inputCls }
 
 type Ev = { id: string; day: number; start: number; end: number; title: string; client?: string; source: 'google' | 'vikst'; kind: 'call' | 'shoot' | 'launch' | 'internal' | 'deadline'; where?: string }
 
-const days = ['Mon 14', 'Tue 15', 'Wed 16', 'Thu 17', 'Fri 18']
+// The demo week always follows the real calendar: this Monday to Friday (next week on weekends).
+const now = new Date()
+const dow = now.getDay()
+const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (dow === 0 ? 1 : dow === 6 ? 2 : 1 - dow))
+const dates = Array.from({ length: 5 }, (_, i) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i))
+const days = dates.map((d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' }))
+const daysLong = dates.map((d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }))
+const todayIdx = dates.findIndex((d) => d.toDateString() === now.toDateString())
+const weekLabel = `${dates[0].getDate()} ${dates[0].getMonth() !== dates[4].getMonth() ? dates[0].toLocaleDateString('en-GB', { month: 'long' }) + ' ' : ''}to ${dates[4].toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`
 const H0 = 8, H1 = 19, ROW = 56
 
 const seed: Ev[] = [
@@ -48,7 +56,8 @@ export default function Planner() {
   const [add, setAdd] = useState(false)
   const [form, setForm] = useState({ title: '', day: 0, start: 10, client: '' })
   const shown = events.filter((e) => connected || e.source === 'vikst')
-  const nowLine = (11.4 - H0) * ROW
+  const hourNow = now.getHours() + now.getMinutes() / 60
+  const nowLine = (Math.min(Math.max(hourNow, H0), H1) - H0) * ROW
 
   const create = () => {
     if (!form.title) return
@@ -75,7 +84,7 @@ export default function Planner() {
           <button className="cursor-pointer rounded-md p-1.5 text-muted hover:bg-surface-2 hover:text-fg"><ChevronLeft size={16} /></button>
           <button className="cursor-pointer rounded-md p-1.5 text-muted hover:bg-surface-2 hover:text-fg"><ChevronRight size={16} /></button>
         </div>
-        <div className="text-[15px] font-medium">14 to 18 December 2026</div>
+        <div className="text-[15px] font-medium">{weekLabel}</div>
         <div className="ml-auto flex items-center gap-4">
           {connected && <span className="hidden items-center gap-1.5 text-[12px] text-faint sm:flex"><ToolIcon name="calendar" size={13} /> Synced with Google Calendar · <Link to="/settings" className="hover:text-fg">manage</Link></span>}
           <Tabs value={view} onChange={setView} tabs={[{ id: 'week', label: 'Week' }, { id: 'list', label: 'List' }]} />
@@ -87,14 +96,14 @@ export default function Planner() {
           <div className="min-w-[760px]">
             <div className="grid grid-cols-[56px_repeat(5,1fr)] border-b border-line">
               <div />
-              {days.map((d, i) => <div key={d} className={cx('px-3 py-3 text-[13px]', i === 0 ? 'font-medium' : 'text-muted')}>{d}{i === 0 && <span className="ml-2 text-[11px] text-accent">Today</span>}</div>)}
+              {days.map((d, i) => <div key={d} className={cx('px-3 py-3 text-[13px]', i === todayIdx ? 'font-medium' : 'text-muted')}>{d}{i === todayIdx && <span className="ml-2 text-[11px] text-accent">Today</span>}</div>)}
             </div>
             <div className="relative grid grid-cols-[56px_repeat(5,1fr)]" style={{ height: (H1 - H0) * ROW }}>
               <div>{Array.from({ length: H1 - H0 }, (_, i) => <div key={i} className="pr-2 text-right text-[11px] text-faint" style={{ height: ROW }}>{H0 + i}:00</div>)}</div>
               {days.map((d, di) => (
                 <div key={d} className="relative border-l border-line">
                   {Array.from({ length: H1 - H0 }, (_, i) => <div key={i} className="border-b border-line/60" style={{ height: ROW }} />)}
-                  {di === 0 && <div className="absolute inset-x-0 z-10 h-px bg-danger" style={{ top: nowLine }}><span className="absolute -left-1 -top-[3px] h-[7px] w-[7px] rounded-full bg-danger" /></div>}
+                  {di === todayIdx && <div className="absolute inset-x-0 z-10 h-px bg-danger" style={{ top: nowLine }}><span className="absolute -left-1 -top-[3px] h-[7px] w-[7px] rounded-full bg-danger" /></div>}
                   {shown.filter((e) => e.day === di).map((e) => {
                     const b = e.client ? brandById(e.client) : null
                     return (
@@ -115,7 +124,7 @@ export default function Planner() {
           <div className="divide-y divide-line">
             {days.map((d, di) => (
               <div key={d} className="grid gap-2 px-6 py-5 md:grid-cols-[100px_1fr]">
-                <div className="text-[13px] font-medium">{d} Dec</div>
+                <div className="text-[13px] font-medium">{daysLong[di]}</div>
                 <div className="space-y-2">
                   {shown.filter((e) => e.day === di).sort((a, b) => a.start - b.start).map((e) => (
                     <button key={e.id} onClick={() => setSel(e)} className="flex w-full cursor-pointer items-center gap-3 text-left text-[13px]">
@@ -139,7 +148,7 @@ export default function Planner() {
       <Modal open={!!sel} onClose={() => setSel(null)} title={sel?.title}>
         {sel && (
           <div className="space-y-4 text-[13.5px]">
-            <div className="text-muted">{days[sel.day]} Dec · {fmt(sel.start)} to {fmt(sel.end)}</div>
+            <div className="text-muted">{daysLong[sel.day]} · {fmt(sel.start)} to {fmt(sel.end)}</div>
             {sel.client && <div className="flex items-center gap-2"><BrandMark brand={brandById(sel.client)} size={22} /> {brandById(sel.client).name}</div>}
             {sel.where && <div className="flex items-center gap-2 text-muted">{sel.where === 'Google Meet' ? <Video size={14} /> : null}{sel.where}</div>}
             <div className="flex items-center gap-2 text-[12px] text-faint">{sel.source === 'google' ? <><ToolIcon name="calendar" size={13} /> From Google Calendar</> : <><img src="/favicon.png" alt="" className="h-3.5 w-3.5 rounded-[3px]" /> From VIKST OS</>}</div>
@@ -150,7 +159,7 @@ export default function Planner() {
       <Modal open={add} onClose={() => setAdd(false)} title="New event" footer={<><Button variant="ghost" onClick={() => setAdd(false)}>Cancel</Button><Button variant="primary" onClick={create}>Add event</Button></>}>
         <Field label="Title"><input autoFocus value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls} placeholder="e.g. Shoot planning" /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Day"><select value={form.day} onChange={(e) => setForm({ ...form, day: Number(e.target.value) })} className={inputCls}>{days.map((d, i) => <option key={d} value={i}>{d} Dec</option>)}</select></Field>
+          <Field label="Day"><select value={form.day} onChange={(e) => setForm({ ...form, day: Number(e.target.value) })} className={inputCls}>{days.map((d, i) => <option key={d} value={i}>{daysLong[i]}</option>)}</select></Field>
           <Field label="Start"><select value={form.start} onChange={(e) => setForm({ ...form, start: Number(e.target.value) })} className={inputCls}>{Array.from({ length: H1 - H0 - 1 }, (_, i) => H0 + i).map((h) => <option key={h} value={h}>{h}:00</option>)}</select></Field>
         </div>
         <Field label="Client (optional)"><select value={form.client} onChange={(e) => setForm({ ...form, client: e.target.value })} className={inputCls}><option value="">None</option>{myClients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>

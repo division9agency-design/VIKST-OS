@@ -76,7 +76,7 @@ type Ctx = Persisted & {
 const AppCtx = createContext<Ctx>(null as unknown as Ctx)
 export const useApp = () => useContext(AppCtx)
 
-const KEY = 'vikst-os-v5'
+const KEY = 'vikst-os-v6'
 const seed = (): Persisted => ({ users: seedUsers, permissions: defaultPermissions, tasks: seedTasks, competitors: seedCompetitors, clients: seedBrands, batches: [], clientConn: seedClientConnections, userConn: seedUserConnections, launched: [], overrides: {},
   portal: [
     { id: 'p1', client: 'oud-amber', kind: 'report', title: 'Weekly report · 1–7 Dec', status: 'sent', date: '8 Dec' },
@@ -93,6 +93,11 @@ const seed = (): Persisted => ({ users: seedUsers, permissions: defaultPermissio
     { id: 4, text: 'If daily spend > 110% of plan, alert the media buyer on WhatsApp', on: false },
   ],
 })
+// Wipes every demo key (app data, portal chats, onboarding, menu state) so each flow starts fresh.
+export const clearDemoStorage = () => {
+  Object.keys(localStorage).filter((k) => k.startsWith('vikst-') && k !== 'vikst-theme-v2').forEach((k) => localStorage.removeItem(k))
+  sessionStorage.removeItem('vikst-client')
+}
 const load = (): Persisted => {
   try {
     const raw = localStorage.getItem(KEY)
@@ -188,7 +193,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       log(`${on ? 'Connected' : 'Disconnected'} ${t.replace('_', ' ')}`)
     },
     audit,
-    resetDemo: () => { localStorage.removeItem(KEY); setData(seed()); toast('Demo data reset') },
+    resetDemo: () => { clearDemoStorage(); window.location.reload() },
   }
 
   return (

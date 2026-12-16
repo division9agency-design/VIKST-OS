@@ -39,9 +39,9 @@ function OwnerDashboard() {
   const { clients, users, tasks, toast } = useApp()
   const feed = useLiveFeed()
   const [decisions, setDecisions] = useState([
-    { id: 'd1', title: 'Sahra Skin upsell: +AED 40k/mo spend, proposal ready', who: 'Hamza Bakr', tone: 'success' as const },
-    { id: 'd2', title: 'Dune Active at risk: renewal in 21 days, ROAS down 3 days', who: 'Account Pulse', tone: 'danger' as const },
-    { id: 'd3', title: 'Give Dina (new media buyer) access to Qahwa House', who: 'Team & Access', tone: 'neutral' as const },
+    { id: 'd1', title: 'Sahra Skin upsell: +AED 40k/mo spend, proposal ready', who: 'Hamza Bakr', tone: 'success' as const, action: 'Approve', done: 'Approved, Hamza sends the proposal today' },
+    { id: 'd2', title: 'Dune Active at risk: renewal in 21 days, ROAS down 3 days', who: 'Account Pulse', tone: 'danger' as const, action: 'Plan rescue call', done: 'Call with Dune Active planned, Elena prepares a recovery plan' },
+    { id: 'd3', title: 'Give Dina (new media buyer) access to Qahwa House', who: 'Team & Access', tone: 'neutral' as const, action: 'Give access', done: 'Dina now has access to Qahwa House' },
   ])
   const retainers: Record<string, number> = { 'oud-amber': 38000, 'sahra-skin': 24000, 'dune-active': 26000, 'qahwa-house': 16000, 'noor-atelier': 28000, 'bayt-living': 14000, 'marsa-swim': 18000, 'zafran-pantry': 15000 }
   const health: Record<string, number> = { 'oud-amber': 91, 'sahra-skin': 84, 'dune-active': 58, 'qahwa-house': 86, 'noor-atelier': 93, 'bayt-living': 77, 'marsa-swim': 69, 'zafran-pantry': 88 }
@@ -96,7 +96,7 @@ function OwnerDashboard() {
                   <div className="text-[13px] leading-snug">{d.title}<div className="mt-0.5 text-[11px] text-faint">From {d.who}</div></div>
                 </div>
                 <div className="mt-2 flex gap-1.5 pl-3.5">
-                  <Button size="sm" variant="primary" onClick={() => { setDecisions((x) => x.filter((y) => y.id !== d.id)); toast('Approved, the team has been notified') }}><Check size={12} /> Approve</Button>
+                  <Button size="sm" variant="primary" onClick={() => { setDecisions((x) => x.filter((y) => y.id !== d.id)); toast(d.done) }}><Check size={12} /> {d.action}</Button>
                   <Button size="sm" variant="ghost" onClick={() => setDecisions((x) => x.filter((y) => y.id !== d.id))}>Later</Button>
                 </div>
               </div>

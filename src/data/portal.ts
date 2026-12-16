@@ -25,7 +25,7 @@ const seed = (am: string, lead: string, buyer: string, product: string): ChatMsg
   { id: 's4', from: lead, text: 'New holiday creatives are ready for you in Approvals. Twelve of them, English and Arabic.', time: 'Today 08:30' },
 ]
 
-const KEY = 'vikst-portal-chat'
+const KEY = 'vikst-portal-chat-v2'
 const read = (): Record<string, ChatMsg[]> => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } }
 
 export function useChat(brandId: string, team: { am?: string; lead?: string; buyer?: string }, product: string) {
@@ -37,11 +37,13 @@ export function useChat(brandId: string, team: { am?: string; lead?: string; buy
   return { msgs, add }
 }
 
+// Dates count from today so the portal never shows a plan in the past.
+const inDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }
 export const upcoming = [
-  { date: '16 Dec', title: 'Holiday creatives go live', note: 'After your approval' },
-  { date: '18 Dec', title: 'New Arabic video test', note: 'In production' },
-  { date: '22 Dec', title: 'Monthly strategy call', note: 'Google Meet, 30 min' },
-  { date: '2 Jan', title: 'January plan and budget', note: 'Shared here for approval' },
+  { date: inDays(1), title: 'Holiday creatives go live', note: 'After your approval' },
+  { date: inDays(3), title: 'New Arabic video test', note: 'In production' },
+  { date: inDays(7), title: 'Monthly strategy call', note: 'Google Meet, 30 min' },
+  { date: inDays(16), title: 'Next month: plan and budget', note: 'Shared here for approval' },
 ]
 
 export const weekActivity = (product: string) => [

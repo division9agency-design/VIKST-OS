@@ -41,6 +41,8 @@ export default function Launch() {
   const [checked, setChecked] = useState(0)
   const [launched, setLaunched] = useState(false)
   const [selected, setSelected] = useState<number[]>([0, 1, 2, 3, 4, 5])
+  const batch = batches.find((b) => b.id === batchId)
+  const adCount = batch ? batch.count : selected.length
 
   useEffect(() => { setStep(0); setLaunched(false); setChecked(0); setPlatforms(linked.filter((a) => a.platform !== 'Google').slice(0, 2).map((a) => a.platform)) }, [brandId]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -101,7 +103,7 @@ export default function Launch() {
       )}
       {step === 0 && (
         <Card>
-          <CardHeader title="Approved creatives" sub={`${selected.length} selected from Creative Engine and Video Studio`} right={<Button variant="primary" onClick={() => setStep(1)}>Continue</Button>} />
+          <CardHeader title="Approved creatives" sub={`${selected.length} selected from Creative Engine and Video Studio`} right={<Button variant="primary" onClick={() => { setBatchId(null); setStep(1) }}>Continue</Button>} />
           <div className="grid grid-cols-3 gap-6 p-5 md:grid-cols-4 xl:grid-cols-8">
             {Array.from({ length: 8 }).map((_, i) => (
               <button key={i} onClick={() => setSelected((s) => (s.includes(i) ? s.filter((x) => x !== i) : [...s, i]))} className={cx('relative rounded-lg p-0.5 transition cursor-pointer', selected.includes(i) ? 'ring-2 ring-accent' : 'opacity-50')}>
@@ -169,7 +171,7 @@ export default function Launch() {
           <Card className="p-5">
             <div className="text-sm font-medium">Summary</div>
             <div className="mt-6 space-y-3 text-sm">
-              {[['Client', brand.name], ['Creatives', `${selected.length} ads`], ['Platforms', platforms.join(', ') || '-'], ['Objective', 'Purchases'], ['Daily budget', `AED ${budget.toLocaleString()}`], ['Est. monthly', `AED ${(budget * 30).toLocaleString()}`], ['UTMs', 'utm_source={platform}&utm_campaign={name}']].map(([k, v]) => (
+              {[['Client', brand.name], ['Creatives', `${adCount} ads`], ['Platforms', platforms.join(', ') || '-'], ['Objective', 'Purchases'], ['Daily budget', `AED ${budget.toLocaleString()}`], ['Est. monthly', `AED ${(budget * 30).toLocaleString()}`], ['UTMs', 'utm_source={platform}&utm_campaign={name}']].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4"><span className="text-muted">{k}</span><span className="text-right">{v}</span></div>
               ))}
             </div>
@@ -203,12 +205,12 @@ export default function Launch() {
           {!launched ? (
             <>
               <div className="bg-primary mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"><Rocket className="text-primary-fg" /></div>
-              <div className="mt-5 text-lg font-medium">Launch {selected.length} ads for {brand.name}?</div>
+              <div className="mt-5 text-lg font-medium">Launch {adCount} ads for {brand.name}?</div>
               <div className="mt-1 text-sm text-muted">Into {targets.map((a) => `${a.platform} ${a.accountId}`).join(' and ')} · AED {budget.toLocaleString()} / day</div>
               <div className="mx-auto mt-5 flex w-fit flex-col items-start gap-1 rounded-lg border border-line bg-surface-2 px-4 py-3 text-left">
                 <Toggle on={paused} onChange={setPaused} label="Create as paused, I'll switch it on in Ads Manager" />
               </div>
-              <Button variant="primary" className="mt-6" onClick={() => { setLaunched(true); addHours(2.5); if (batchId) updateBatch(batchId, { status: 'launched' }); const kind = batches.find((b) => b.id === batchId)?.kind ?? 'Statics'; targets.forEach((a) => { const c = campaignFromLaunch(brand, a.platform as 'Meta' | 'TikTok' | 'Snapchat', selected.length, Math.round(budget / targets.length), me!.name, kind); if (paused) c.status = 'Paused'; launchCampaign(c) }); toast(paused ? 'Campaign created as paused (demo)' : 'Campaign live (demo, no real ads launched)') }}><Rocket size={15} /> {paused ? 'Create campaign' : 'Launch campaign'}</Button>
+              <Button variant="primary" className="mt-6" onClick={() => { setLaunched(true); addHours(2.5); if (batchId) updateBatch(batchId, { status: 'launched' }); const kind = batches.find((b) => b.id === batchId)?.kind ?? 'Statics'; targets.forEach((a) => { const c = campaignFromLaunch(brand, a.platform as 'Meta' | 'TikTok' | 'Snapchat', adCount, Math.round(budget / targets.length), me!.name, kind); if (paused) c.status = 'Paused'; launchCampaign(c) }); toast(paused ? 'Campaign created as paused (demo)' : 'Campaign live (demo, no real ads launched)') }}><Rocket size={15} /> {paused ? 'Create campaign' : 'Launch campaign'}</Button>
             </>
           ) : (
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
@@ -225,7 +227,7 @@ export default function Launch() {
                 ))}
               </div>
               <div className="mt-6 grid grid-cols-3 gap-3 text-sm">
-                <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Ads</div><div className="font-medium">{selected.length * targets.length}</div></div>
+                <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Ads</div><div className="font-medium">{adCount * targets.length}</div></div>
                 <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Time to launch</div><div className="font-medium">3 min</div></div>
                 <div className="rounded-lg bg-surface-2 p-3"><div className="text-faint text-xs">Errors</div><div className="font-medium text-success">0</div></div>
               </div>

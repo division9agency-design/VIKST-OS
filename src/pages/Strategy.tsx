@@ -40,13 +40,14 @@ export default function Strategy() {
   const sendBrief = () => {
     if (selected === null) return
     const angle = list[selected].title
-    const fresh = [{ en: angle, ar: '' }, { en: `${angle}. Try ${brand.products[0].name}`, ar: '' }].filter((h) => !brand.headlines.some((x) => x.en === h.en))
+    const ad = list[selected].ad ?? angle
+    const fresh = [{ en: ad, ar: '' }].filter((h) => !brand.headlines.some((x) => x.en === h.en))
     const headlines = [...fresh, ...brand.headlines]
     updateClient(brand.id, { headlines })
     setBrief({ client: brand.id, angle, headlines: headlines.slice(0, 2) })
     toast(`Brief "${angle}" sent`)
   }
-  const comps = [...found, ...competitorAds.filter((c) => c.category === brandId), ...competitorAds.filter((c) => c.category !== brandId)].slice(0, 6)
+  const comps = [...found, ...competitorAds.filter((c) => c.category === brandId)].slice(0, 6)
 
   const step = (n: number, title: string, sub: string, right?: ReactNode) => (
     <div className="mb-5 mt-14 flex items-end gap-4 first:mt-0">
