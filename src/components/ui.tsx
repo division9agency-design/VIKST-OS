@@ -41,7 +41,7 @@ export function Button({ variant = 'secondary', size = 'md', className, children
   const s = size === 'sm' ? 'h-8 px-3.5 text-xs' : 'h-10 px-5 text-sm'
   return (
     <button
-      className={cx('inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer', v, s, className)}
+      className={cx('inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer', v, s, className)}
       {...rest}
     >
       {children}

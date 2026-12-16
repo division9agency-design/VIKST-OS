@@ -94,7 +94,7 @@ export default function Capacity() {
           <div className="divide-y divide-line">
             {rows.map((r) => (
               <div key={r.key} className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-5 py-3.5 md:grid-cols-[180px_1fr_90px_90px]">
-                <div><div className="text-[13px] font-medium">{r.label}</div><div className="text-[11px] text-faint">{r.people} people · {r.avail} h / mo</div></div>
+                <div><div className="text-[13px] font-medium">{r.label}</div><div className="text-[11px] text-faint">{r.people} {r.people === 1 ? 'person' : 'people'} · {r.avail} h / mo</div></div>
                 <div className="order-3 col-span-2 md:order-none md:col-span-1"><LoadBar pct={r.pct} limit={limit} /></div>
                 <div className={cx('tnum text-right text-[13px]', r.pct > 100 ? 'text-danger' : r.pct > limit ? 'text-warning' : '')}>{Math.round(r.pct)}%</div>
                 <div className="tnum hidden text-right text-[12px] text-muted md:block">{r.room > 0 ? `+${r.room} clients` : 'full'}</div>

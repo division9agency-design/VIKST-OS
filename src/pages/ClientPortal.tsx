@@ -184,7 +184,7 @@ function Overview({ b, first, now, prev, chart, liveCount, waiting, go, contacts
           <div className="flex items-baseline justify-between"><div className="font-semibold">Sales from ads, last 30 days</div><button onClick={() => go('results')} className="text-[13px] font-medium text-accent cursor-pointer">Full results</button></div>
           <div className="mt-5 h-56">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chart} margin={{ left: 0, right: 0, top: 5, bottom: 0 }}>
+              <AreaChart data={chart} margin={{ left: 14, right: 14, top: 5, bottom: 0 }}>
                 <defs><linearGradient id="rev" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--accent)" stopOpacity={0.25} /><stop offset="1" stopColor="var(--accent)" stopOpacity={0} /></linearGradient></defs>
                 <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--faint)' }} axisLine={false} tickLine={false} interval={6} />
                 <Tooltip formatter={(v) => aed(Number(v))} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, fontSize: 12 }} />
@@ -291,7 +291,7 @@ function Approvals({ b, items, lead, onApprove, onChanges }: { b: ReturnType<typ
                 <Button variant="ai" onClick={() => onApprove(p.id, p.title)}><Check size={14} /> Approve all</Button>
               </div>
             </div>
-            <div className="grid grid-cols-3 items-start gap-4 bg-surface-2 p-6 md:grid-cols-6">
+            <div className="grid grid-cols-3 items-center gap-4 bg-surface-2 p-6 md:grid-cols-6">
               {approvalFormats.map((f, i) => <CreativeTile key={i} brand={b} productIdx={i + pi} headlineIdx={i} format={f} variant={i + pi + 3} lang={i % 3 === 2 ? 'ar' : 'en'} />)}
             </div>
             {noteFor === p.id && (

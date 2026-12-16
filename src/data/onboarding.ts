@@ -66,7 +66,7 @@ export const teamProgress: Record<string, number> = { u1: 14, u2: 14, u3: 11, u4
 export const introMeetings: Record<string, string> = { u12: 'Not booked', u5: '16 Dec, 10:00', u7: 'Done' }
 
 type State = { done: string[]; meeting?: string }
-const KEY = 'vikst-onboarding'
+const KEY = 'vikst-onboarding-v2'
 const read = (): Record<string, State> => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } }
 
 export function useOnboarding(userId: string) {

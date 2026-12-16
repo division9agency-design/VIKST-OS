@@ -6,7 +6,18 @@ import { useApp } from '../components/AppState'
 import { ToolIcon } from '../components/ToolIcon'
 import { Avatar, Button, Card, CardHeader, Field, Modal, PageHeader, Progress, cx, inputCls } from '../components/ui'
 
-const slots = ['Tue 16 Dec, 10:00 · office', 'Wed 17 Dec, 14:30 · Google Meet', 'Thu 18 Dec, 11:00 · office']
+// Intro slots: the next three working days, so the demo never shows a date in the past.
+const slots = (() => {
+  const out: string[] = []
+  const times = ['10:00 · office', '14:30 · Google Meet', '11:00 · office']
+  const d = new Date()
+  while (out.length < 3) {
+    d.setDate(d.getDate() + 1)
+    if (d.getDay() === 0 || d.getDay() === 6) continue
+    out.push(`${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${times[out.length]}`)
+  }
+  return out
+})()
 
 function LessonView({ l, done, onDone, onBack, onNext }: { l: Lesson; done: boolean; onDone: () => void; onBack: () => void; onNext?: () => void }) {
   const [playing, setPlaying] = useState(false)
