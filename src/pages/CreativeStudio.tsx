@@ -10,8 +10,10 @@ import { angles, brandById } from '../data/mock'
 import { adMetrics, type AdRow } from '../data/campaigns'
 import { exportCreatives, readImage, slug } from '../lib/files'
 import { useApp } from '../components/AppState'
+import { BatchLog } from '../components/BatchLog'
+import { useEngineBatches } from '../data/batches'
 import { BrandLogo } from '../components/BrandLogo'
-import { Badge, Button, Card, CardHeader, Chip, Field, Modal, PageHeader, Progress, Toggle, cx, inputCls } from '../components/ui'
+import { Badge, Button, Card, CardHeader, Chip, Field, Modal, PageHeader, Progress, Tabs, Toggle, cx, inputCls } from '../components/ui'
 import { CreativeTile, ProductShape, layoutFor, layoutLabel, modelPhoto, type Format, type Layout } from '../components/CreativeTile'
 
 type Phase = 'setup' | 'generating' | 'done'
@@ -66,15 +68,18 @@ export default function CreativeStudio() {
   const model = modelPhoto(brand)
 
   // 1. Winners from Meta, last 30 days
-  const winners = useMemo(() => campaigns
+  const statics = useMemo(() => campaigns
     .filter((c) => c.client === brand.id && c.platform === 'Meta')
     .flatMap((c) => c.adsets.flatMap((s) => s.ads))
     .filter((a) => a.kind === 'Static')
     .map((a) => ({ a, m: adMetrics(a, 30) }))
     .filter((x) => x.m.spend > 300)
-    .sort((x, y) => y.m.roas - x.m.roas)
-    .slice(0, 6), [campaigns, brand.id])
+    .sort((x, y) => y.m.roas - x.m.roas), [campaigns, brand.id])
   const [picked, setPicked] = useState<string[]>([])
+  const winners = useMemo(() => [...statics.slice(0, 6), ...statics.slice(6).filter((x) => picked.includes(x.a.id))], [statics, picked])
+  const [view, setView] = useState<'build' | 'log'>('build')
+  const engineBatches = useEngineBatches()
+  const [why, setWhy] = useState('')
   const [on, setOn] = useState<Record<RuleId, boolean>>({ swap: true, hook: true, product: true, resize: true, arabic: true, colour: false, format: true })
   const [formats, setFormats] = useState<Format[]>(['4:5', '1:1', '9:16'])
   const [langs, setLangs] = useState<Lang[]>(['en', 'ar'])
@@ -178,6 +183,7 @@ export default function CreativeStudio() {
       x += 3 + Math.random() * 5
       setProgress(Math.min(100, x))
       if (x >= 100) { clearInterval(id); setTimeout(() => { setPhase('done'); addHours(Math.round(count / 3)) }, 300) }
+      if (x >= 100) setWhy(`These ${blueprints.length} ads have the best return for ${brand.name} in the last 30 days (best: ${winners.find((w) => blueprints.includes(w.a))?.m.roas.toFixed(1) ?? '–'}x). We keep what works and change one thing at a time: ${activeRules.map((r) => ruleShort[r].toLowerCase()).join(', ')}.${note.trim() ? ` Note: ${note.trim()}` : ''}`)
     }, 110)
   }
 
@@ -206,6 +212,18 @@ export default function CreativeStudio() {
         right={<div className="flex items-center gap-2.5 rounded-full border border-line bg-surface py-1 pl-1 pr-4 text-[13px] font-medium"><BrandLogo brand={brand} size={28} round />{brand.name}</div>}
       />
 
+      <div className="mb-10 flex items-center gap-3">
+        <Tabs value={view} onChange={setView} tabs={[{ id: 'build', label: 'Build new creatives' }, { id: 'log', label: 'Batch log' }]} />
+        <span className="text-[13px] text-muted">{view === 'build' ? 'Every approved batch is saved in the batch log with its why.' : 'Every batch with its date, creatives, research and why. Trace good campaigns back to the batch.'}</span>
+      </div>
+
+      {view === 'log' && <BatchLog engineBatches={engineBatches.list} onIterate={(ids) => {
+        if (!ids.length) return toast('This batch has no live image ads to build on yet')
+        setPicked(ids); setPhase('setup'); setView('build'); window.scrollTo(0, 0); document.getElementById('main')?.scrollTo(0, 0)
+        toast(`${ids.length} ${ids.length === 1 ? "ad" : "ads"} from this batch loaded as blueprints`)
+      }} />}
+
+      {view === 'build' && <>
       {brief && brief.client === brand.id && (
         <div className="mb-8 rounded-[var(--radius)] border border-line bg-surface px-5 py-4 text-[13px] text-muted">Working from the brief <b className="font-medium text-fg">{brief.angle}</b>. Its headlines are in the copy library.</div>
       )}
@@ -431,9 +449,15 @@ export default function CreativeStudio() {
               ))}
             </div>
             {shown.length > limit && <div className="flex justify-center pb-6"><Button onClick={() => setLimit(shown.length)}>Show all {shown.length}</Button></div>}
+            <div className="border-t border-line px-6 py-4">
+              <label className="text-[12px] font-medium text-faint">Why this batch, saved in the batch log</label>
+              <textarea value={why} onChange={(e) => setWhy(e.target.value)} rows={2} className="mt-1.5 w-full resize-none rounded-2xl border border-line bg-surface-2 px-4 py-2.5 text-[13px] outline-none focus:border-fg/40" />
+            </div>
             <div className="sticky bottom-0 flex flex-wrap items-center gap-2 rounded-b-[var(--radius)] border-t border-line bg-surface/95 p-4 backdrop-blur">
               <Button variant="ai" disabled={sent} onClick={() => {
                 addBatch({ client: brandId, count: creatives.length, kind: 'Statics', formats, langs: langs.map((l) => l.toUpperCase()), from: 'Creative Engine', createdBy: me!.name })
+                engineBatches.add({ code: `${brand.initials}-${200 + engineBatches.list.filter((x) => x.client === brand.id).length}`, client: brand.id, title: season ? `${season.en} · ${blueprints.length} winners remixed` : `${blueprints.length} winners remixed`, technique: 'Iterate on a winner', why, count: creatives.length, owner: me!.id, adIds: [], status: 'Testing', fromEngine: true,
+                  examples: winners.filter((w) => blueprints.includes(w.a)).slice(0, 4).map((w) => ({ source: 'Winning ad', hook: brand.headlines[w.a.creative.headlineIdx % brand.headlines.length].en, note: `${w.m.roas.toFixed(1)}x return, 30 days` })) })
                 setSent(true)
                 if (can('launch')) { toast('Batch sent to Launch Center, ready to go live'); navigate('/launch') } else toast('Batch sent to the media buyer in Launch Center')
               }}><Rocket size={15} /> {sent ? 'Sent to Launch Center' : 'Approve & launch'}</Button>
@@ -445,8 +469,9 @@ export default function CreativeStudio() {
           </Card>
         )}
       </div>
+      </>}
 
-      {phase !== 'done' && createPortal(
+      {view === 'build' && phase !== 'done' && createPortal(
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 lg:left-60">
           <div className="mx-auto max-w-[1320px] px-5 pb-5 lg:px-12">
             <div className="pointer-events-auto flex items-center gap-4 rounded-full border border-line bg-surface/95 py-2 pl-5 pr-2 shadow-[0_8px_30px_rgba(0,0,0,0.10)] backdrop-blur">
